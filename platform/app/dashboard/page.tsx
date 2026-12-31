@@ -18,7 +18,7 @@ const STATUS: Record<Account["status"], [string, Tone]> = {
   ended: ["Ended", "danger"],
 };
 
-function AccountCard({ a }: { a: Account }) {
+function AccountCard({ a, demoPay }: { a: Account; demoPay: boolean }) {
   const [label, tone] = STATUS[a.status];
   const steps = a.rules.targets.length, active = a.status === "active";
   const room = active ? a.equity! - a.fail_at! : 0, most = (a.size * a.rules.daily) / 100;
@@ -57,16 +57,18 @@ function AccountCard({ a }: { a: Account }) {
         </ActionForm>
       )}
       {a.retry_price !== null && (
-        <ActionForm fn="buy" args={{ p_retry_of: a.id }} label="Submit payment" tone="outline">
-          <p className="w-full text-[0.9rem]">{a.funded ? "Replace this funded account" : "Try the same challenge again"} for {usd(a.retry_price)}. Pay first, using the details under “Buy a challenge”.</p>
-          <Field label="Transaction ID of your payment" name="p_tx" minLength={10} />
+        <ActionForm fn="buy" args={{ p_retry_of: a.id }} label={demoPay ? "Pay (demo) and start trading" : "Submit payment"} tone="outline">
+          <p className="w-full text-[0.9rem]">{a.funded ? "Replace this funded account" : "Try the same challenge again"} for {usd(a.retry_price)}. {demoPay ? "No money is taken." : "Pay first, using the details under “Buy a challenge”."}</p>
+          {!demoPay && <Field label="Transaction ID of your payment" name="p_tx" minLength={10} />}
         </ActionForm>
       )}
     </Card>
   );
 }
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
+  const { plan, size } = await searchParams;
+  const first = { plan: String(plan ?? ""), size: Number(size) || undefined };
   const me = await requireMe();
   const db = await createClient();
   const [accounts, payouts, events, { settings, plans, offers }] = await Promise.all([
@@ -90,10 +92,10 @@ export default async function Dashboard() {
         </dl>
       </div>
       <Section title="My accounts">
-        {accounts.length ? accounts.map((a) => <AccountCard key={a.id} a={a} />) : <Empty>You have no accounts yet. Buy a challenge below to start.</Empty>}
+        {accounts.length ? accounts.map((a) => <AccountCard key={a.id} a={a} demoPay={settings.demo_pay} />) : <Empty>You have no accounts yet. Buy a challenge below to start.</Empty>}
       </Section>
       <Section id="buy" title="Buy a challenge">
-        {settings.pay_to ? <BuyForm settings={settings} plans={plans} offers={offers} /> : <Empty>Sales are not open yet.</Empty>}
+        {settings.pay_to || settings.demo_pay ? <BuyForm key={`${plan} ${size}`} settings={settings} plans={plans} offers={offers} first={first} /> : <Empty>Sales are not open yet.</Empty>}
       </Section>
       <Section id="payouts" title="Payouts">
         {payouts.map((p) => {

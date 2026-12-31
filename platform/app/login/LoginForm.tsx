@@ -6,11 +6,12 @@ import { setPassword, submit, type LoginState, type Mode } from "./actions";
 
 const LABEL = { signin: "Sign in", signup: "Join", reset: "Send link", password: "Save password" };
 
-export function LoginForm({ mode, countries = [] }: { mode: Mode | "password"; countries?: { code: string; name: string }[] }) {
+export function LoginForm({ mode, next, countries = [] }: { mode: Mode | "password"; next?: string; countries?: { code: string; name: string }[] }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(mode === "password" ? setPassword : submit.bind(null, mode), null);
   if (state?.sent) return <p role="status" className="text-muted">{state.sent}</p>;
   return (
     <form action={action} className="space-y-4">
+      {next && <input type="hidden" name="next" value={next} />}
       {mode === "signup" && (
         <>
           <Field className="block" label="Full name, as on your ID" name="full_name" autoComplete="name" minLength={2} maxLength={100} />

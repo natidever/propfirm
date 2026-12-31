@@ -208,3 +208,17 @@ test("changing the rules does not change accounts already bought", async () => {
   assert.equal((await w.account(id)).fail_at, 97000);
   await w.db.exec("update settings set daily = 3");
 });
+
+test("a demo payment takes no transaction ID, starts the account at once and can be retried", async () => {
+  await w.db.exec("update settings set demo_pay = true, pay_to = ''");
+  const id = await w.call(w.eve, "buy", { p_plan: "2-step", p_size: 100000 });
+  const a = await w.account(id);
+  assert.deepEqual([a.status, a.phase, a.balance, a.price], ["active", 1, 100000, 249]);
+  await assert.rejects(w.as(null, "select buy('2-step', 100000)"), /permission denied/);
+  await w.db.query("update accounts set status = 'failed' where id = $1", [id]);
+  assert.equal((await w.account(await w.call(w.eve, "buy", { p_retry_of: id }))).status, "active");
+  for (let i = 0; i < 9; i++) await w.call(w.eve, "buy", { p_plan: "1-step", p_size: 5000 });
+  await assert.rejects(w.call(w.eve, "buy", { p_plan: "1-step", p_size: 5000 }), /10 active demo accounts/);
+  await w.db.exec("update settings set demo_pay = false, pay_to = 'test wallet'");
+  assert.equal(await w.call(w.sam, "buy", { p_plan: "1-step", p_size: 5000, p_tx: w.tx() }), null);
+});

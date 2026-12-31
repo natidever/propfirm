@@ -1,16 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { Offer, Plan, Settings } from "@/lib/data";
 import { usd } from "@/lib/format";
 
-/** Choose a challenge and a size, and see its price and terms. The choice is sent with any form around it. */
-export function ChallengePicker({ plans, offers, settings: s, children }: { plans: Plan[]; offers: Offer[]; settings: Settings; children: ReactNode }) {
-  const [planId, setPlan] = useState(plans[0].plan);
-  const [wanted, setSize] = useState(offers[0].size);
+/** Choose a challenge and a size, and see its price and terms. The choice is sent with any form around it, or with `link`. */
+export function ChallengePicker({ plans, offers, settings: s, first, link, children }: {
+  plans: Plan[]; offers: Offer[]; settings: Settings; first?: { plan?: string; size?: number }; link?: { signedIn: boolean; label: string }; children?: ReactNode;
+}) {
+  const [planId, setPlan] = useState((plans.find((p) => p.plan === first?.plan) ?? plans[0]).plan);
+  const [wanted, setSize] = useState(first?.size ?? offers[0].size);
   const plan = plans.find((p) => p.plan === planId)!, sizes = offers.filter((o) => o.plan === planId);
   const offer = sizes.find((o) => o.size === wanted) ?? sizes[0]; // not every challenge has every size
   const share = (percent: number) => `${percent}% (${usd((offer.size * percent) / 100)})`;
+  const buy = `/dashboard?plan=${plan.plan}&size=${offer.size}#buy`;
   const terms: [string, string][] = [
     ["Profit to pass", plan.targets.length ? plan.targets.map((t) => `${t}%`).join(", then ") : "None: funded at once"],
     ["Daily loss limit", share(s.daily)],
@@ -42,7 +46,10 @@ export function ChallengePicker({ plans, offers, settings: s, children }: { plan
         <dl className="divide-y divide-white/15 text-[0.88rem]">
           {terms.map(([name, value]) => <div key={name} className="flex justify-between gap-6 py-2.5"><dt className="text-white/75">{name}</dt><dd className="text-right font-semibold">{value}</dd></div>)}
         </dl>
-        <div className="mt-auto">{children}</div>
+        <div className="mt-auto">
+          {link && <Link href={link.signedIn ? buy : `/login?next=${encodeURIComponent(buy)}`} className="btn w-full bg-white text-navy hover:bg-blue-soft">{link.label}</Link>}
+          {children}
+        </div>
       </div>
     </div>
   );

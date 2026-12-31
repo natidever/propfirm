@@ -2,7 +2,8 @@
 import { spawn } from "node:child_process";
 import { startFake } from "./fake-supabase.mjs";
 
-await startFake(54399);
+const { db } = await startFake(54399);
+await db.exec("update settings set demo_pay = true");
 console.log("\nTrader: sam@demo.test   Staff: staff@demo.test   Password: demo-password\n");
 spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev"], {
   stdio: "inherit",

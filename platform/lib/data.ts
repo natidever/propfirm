@@ -4,7 +4,7 @@ import { cache } from "react";
 import { createClient } from "./supabase/server";
 
 export type Settings = {
-  pay_to: string; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
+  pay_to: string; demo_pay: boolean; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
   first_payout_days: number; first_payout_traded: number; payout_days: number; min_payout: number; retry_discount: number; replace_discount: number;
 };
 export type Plan = { plan: string; name: string; targets: number[]; trails: boolean };

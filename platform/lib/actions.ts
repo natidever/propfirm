@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 
 export type Fn = "buy" | "request_payout" | "staff_start" | "staff_refuse" | "staff_identity" | "staff_pay" | "staff_refuse_payout";
@@ -9,7 +10,7 @@ export type Result = { error?: string; done?: boolean } | null;
 /** Calls a database function with the form's fields. The database checks who may do what. */
 export async function call(fn: Fn, _prev: Result, form: FormData): Promise<Result> {
   const args = Object.fromEntries([...form].filter(([key]) => key.startsWith("p_")));
-  const { error } = await (await createClient()).rpc(fn, args);
+  const { data, error } = await (await createClient()).rpc(fn, args);
   if (error) {
     // P0001 is a message we wrote; 23505 is a value that must be unique.
     if (error.code === "P0001") return { error: error.message };
@@ -18,5 +19,6 @@ export async function call(fn: Fn, _prev: Result, form: FormData): Promise<Resul
     return { error: "That did not work. Check what you entered and try again." };
   }
   revalidatePath("/", "layout");
+  if (fn === "buy" && data) redirect(`/trade/${data}`); // a demo payment starts the account at once
   return { done: true };
 }

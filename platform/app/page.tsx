@@ -8,9 +8,8 @@ import desk from "./desk.png";
 
 export default async function Home() {
   const [me, { settings: s, plans, offers }] = await Promise.all([getMe(), getOffer()]);
-  const start = me ? "/dashboard#buy" : "/login?mode=signup";
   const steps = [
-    ["Choose a challenge", "Pick an account size and pay in crypto. We start your account after checking the payment."],
+    ["Choose a challenge", s.demo_pay ? "Pick an account size and make a demo payment. No money is taken, and your account starts straight away." : "Pick an account size and pay in crypto. We start your account after checking the payment."],
     ["Reach the profit target", `Trade in your browser. Stay inside the ${s.daily}% daily and ${s.overall}% overall loss limits.`],
     ["Get paid", `We check your identity and fund your account. You keep ${s.share}% of the profit above the first ${s.buffer}%.`],
   ];
@@ -68,7 +67,7 @@ export default async function Home() {
           </section>
           <section id="challenges" className="scroll-mt-24 space-y-8">
             <h2 className={H2}>Choose your challenge</h2>
-            <ChallengePicker plans={plans} offers={offers} settings={s}><Link href={start} className="btn w-full bg-white text-navy hover:bg-blue-soft">{me ? "Buy this challenge" : "Create an account"}</Link></ChallengePicker>
+            <ChallengePicker plans={plans} offers={offers} settings={s} link={{ signedIn: !!me, label: me ? "Buy this challenge" : "Sign in to buy" }} />
           </section>
           <section id="rules" className="scroll-mt-24 gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <h2 className={H2}>Rules</h2>
