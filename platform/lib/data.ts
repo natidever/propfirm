@@ -1,0 +1,54 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { createClient } from "./supabase/server";
+
+export type Settings = {
+  pay_to: string; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
+  first_payout_days: number; first_payout_traded: number; payout_days: number; min_payout: number; retry_discount: number; replace_discount: number;
+};
+export type Plan = { plan: string; name: string; targets: number[]; trails: boolean };
+export type Offer = { plan: string; size: number; price: number };
+export type Trader = { id: string; email: string; full_name: string; country: string | null; identity_ok: boolean; is_staff: boolean };
+export type Account = {
+  id: string; trader: string; plan_name: string; size: number; price: number; tx: string | null; retry_of: string | null;
+  rules: Settings & Plan; status: "payment" | "refused" | "active" | "passed" | "failed" | "ended";
+  phase: number; funded: boolean; balance: number | null; equity: number | null; traded_days: number;
+  started_at: string | null; reason: string | null; fail_at: number | null; target: number | null;
+  retry_price: number | null; email: string; full_name: string; country: string | null; identity_ok: boolean;
+};
+export type Payout = {
+  id: string; account: string; size: number; profit: number; amount: number; wallet: string; status: "requested" | "paid" | "refused"; tx: string | null;
+  reason: string | null; created_at: string; email: string; full_name: string; account_status: string;
+};
+export type Event = { id: number; what: string; at: string; trader: string };
+
+/** Unwraps a query, so a failed read shows the error page and not an empty list. */
+export async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data as T[];
+}
+
+export async function getOffer() {
+  const db = await createClient();
+  const [[settings], plans, offers] = await Promise.all([
+    rows<Settings>(db.from("settings").select("*")),
+    rows<Plan>(db.from("plans").select("*").order("plan")),
+    rows<Offer>(db.from("offers").select("*").order("size")),
+  ]);
+  return { settings, plans, offers };
+}
+
+/** The signed-in person, or null. Cached per request. */
+export const getMe = cache(async (): Promise<Trader | null> => {
+  const db = await createClient();
+  const { data } = await db.auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return null;
+  return (await rows<Trader>(db.from("traders").select("*").eq("id", id)))[0] ?? null;
+});
+
+export async function requireMe() {
+  return (await getMe()) ?? redirect("/login");
+}

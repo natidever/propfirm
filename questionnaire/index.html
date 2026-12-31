@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Prop firm questionnaire</title>
+<meta name="claude:search" content="Interactive client questionnaire for planning a forex prop firm. The client answers one plain-language question at a time about running costs, challenges, rules, payouts and priorities, while a sample account updates beside it. Answers save online as they go, and it ends with a summary to check and send. White page with yellow highlights. Also: requirements form, discovery survey, intake wizard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f4f5f6);--soft:light-dark(#59626c,#aab3bc);--line:light-dark(#c9ced3,#414a53);--hit:#ffd84a;--zone:light-dark(#eceef0,#222a32);--bad:light-dark(#a51d1d,#ff9c92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1200px;margin:auto;padding:20px max(4vw,16px)}
+header{padding-bottom:0}
+header p{margin:0;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+#sync{font-weight:400;font-size:14px;color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 0;color:var(--soft);border-bottom:4px solid transparent;border-radius:0}
+nav button[aria-current]{color:var(--ink);font-weight:700;border-color:var(--hit)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);padding-block:32px 64px}
+main.wide{grid-template-columns:minmax(0,1fr)}
+h1{font-size:clamp(27px,3.6vw,40px);line-height:1.12;margin:4px 0 12px;text-wrap:balance;outline:0}
+h2{font-size:20px;margin:32px 0 8px}
+.help{max-width:66ch;margin:0 0 20px;color:var(--soft)}
+#count{color:var(--soft);margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+button.go{background:var(--hit);border-color:var(--hit);color:#101418;font-weight:700}
+:focus-visible{outline:3px solid light-dark(#1b5fd1,#8dbbff);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0 0 24px}
+legend,.lab{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.opt{display:flex;gap:12px;align-items:center;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;cursor:pointer}
+.opt:has(:checked){background:var(--hit);border-color:var(--hit);color:#101418}
+.opt small{margin-left:auto;font-size:13px;flex:none}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:#101418;flex:none;margin:0}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--hit)}
+output{font-size:30px;font-weight:700;display:block;line-height:1.1}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.seg label:has(:checked){background:var(--hit);border-color:var(--hit);color:#101418}
+.price{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px;align-items:start}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.err,.warn{color:var(--bad);font-weight:600}
+blockquote{margin:0 0 12px;padding:16px;background:var(--zone);border-radius:6px}
+aside h2{margin:0 0 4px}
+aside>p{margin:0 0 14px;color:var(--soft);font-size:15px}
+#lad{display:flex;flex-direction:column;height:430px}
+#lad div{background:var(--zone);padding:8px 14px;display:flex;align-items:center;min-height:42px;font-size:15px}
+#lad p{margin:0;padding:5px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:700;border-block:1px solid var(--line)}
+#lad p.hit{background:var(--hit);color:#101418;border-color:var(--hit);font-size:19px}
+#split{margin-top:14px!important}
+dl{margin:0}dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:6px 20px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+dt{font-weight:600}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+mark{background:var(--hit);color:#101418;padding:1px 6px}
+#out{height:260px;font-size:14px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}dl>div{grid-template-columns:minmax(0,1fr) auto}dd{grid-row:2;grid-column:1/-1}#lad{height:360px}}
+</style></head><body>
+<header><p>Prop firm questionnaire <span id="sync" role="status"></span></p><nav id="nav" aria-label="Sections"></nav></header>
+<main id="main"><section id="q"></section>
+<aside id="side"><h2>Your sample account</h2><p id="cap"></p><div id="lad"></div><p id="split"></p></aside></main>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const KEY='propfirm-q1';
+const BROKER="Hello, we are starting a forex prop firm. Our traders would open your free cTrader demo accounts, and our platform would read their trades and balances for commercial use. Do you allow this, and can you confirm it in writing? Are there any fees, account limits or time limits on the demo accounts?";
+const SECS=['Running at no cost','Challenges','Rules','Payouts','Team and launch'];
+// part types: one, many, range, num, text, date, grid, prices. '*' marks the common choice.
+const Q=[
+{id:'accept',s:0,t:'Running with no system fees: does this work for you?',h:'You asked for a forex-only platform with no system fees. It is possible, but only if it runs the way described here. Mark each point.',
+ p:[{k:'accept',y:'grid',l:'How it would run',o:['Agree','Discuss'],r:[
+ 'Traders open their own free practice account with a broker, using an app called cTrader. It already has the charts, live prices and buy and sell buttons.',
+ 'Funded traders also stay on practice accounts. You pay their rewards from your own money.',
+ 'Traders pay you in crypto only. Card payments always carry fees.',
+ 'Your team checks identity documents by hand.',
+ 'Your team sends payouts by hand, in crypto.',
+ 'Some costs remain: trader rewards, crypto network fees, company registration and legal advice.',
+ 'Free services have limits. If the firm grows, some parts will need a paid plan.']}]},
+{id:'broker',s:0,t:'Do you have a broker that will allow this?',h:'This decides whether the no-cost plan can work. The broker must agree that your traders can use its free practice accounts for your business. We have not confirmed one yet.',broker:1,
+ p:[{k:'broker',y:'one',l:'Where are you with this?',o:['Yes, agreed in writing','We are talking to one','We know one, but have not asked','No broker yet']},{k:'brokerName',y:'text',l:'Broker name, if you have one',opt:1}]},
+{id:'plan',s:0,t:'If no broker agrees, what should we do?',h:'The usual alternative is to pay a company for a trading platform.',show:a=>a.broker&&a.broker!=='Yes, agreed in writing',
+ p:[{k:'plan',y:'one',o:['Stop and decide together','Set a monthly budget for a paid platform','Wait until a broker agrees']},{k:'budget',y:'num',l:'Highest monthly budget, in US dollars',show:a=>/budget/.test(a.plan)}]},
+{id:'like',s:0,t:'Which prop firm is closest to what you want?',h:'Name one or two. This helps us more than a long description.',
+ p:[{k:'like',y:'text',l:'Firm name or website'},{k:'better',y:'area',l:'What would you do better or differently?'}]},
+
+{id:'routes',s:1,t:'Which challenges will you sell?',h:'A challenge is the test a trader pays for. Passing it leads to a funded account.',
+ p:[{k:'routes',y:'many',o:['One step: pass once, then funded','*Two steps: pass twice, then funded','Three steps: pass three times, then funded','Instant: pay and start funded','Free trial: practice, with no reward']}]},
+{id:'sizes',s:1,t:'Which account sizes, and at what price?',h:'The size is the practice balance. The price is the one-time fee the trader pays you. If prices differ by challenge type, say so in the notes.',
+ p:[{k:'sizes',y:'prices',o:[5000,10000,25000,50000,100000,200000],c:[10000,25000,50000,100000]}]},
+{id:'target',s:1,t:'How much profit must a trader make to pass?',h:'The sample account shows the first target in dollars.',show:a=>!a.routes||a.routes.some(x=>/step/.test(x)),
+ p:[{k:'one',y:'range',l:'One step',min:4,max:15,d:10,show:a=>has(a,'One')},{k:'t1',y:'range',l:'First step',min:4,max:15,d:8,show:a=>has(a,'Two')||has(a,'Three')||!a.routes},{k:'t2',y:'range',l:'Second step',min:2,max:15,d:5,show:a=>has(a,'Two')||has(a,'Three')||!a.routes},{k:'t3',y:'range',l:'Third step',min:2,max:15,d:5,show:a=>has(a,'Three')}]},
+{id:'time',s:1,t:'How long does a trader have to pass?',h:'A minimum number of trading days stops people passing on one lucky trade.',
+ p:[{k:'limit',y:'one',l:'Time limit for each step',o:['*No time limit','A fixed number of days']},{k:'limitDays',y:'num',l:'How many days?',show:a=>/fixed/.test(a.limit)},{k:'minDays',y:'range',l:'Minimum trading days for each step',min:0,max:15,d:4,u:' days'}]},
+
+{id:'loss',s:2,t:'How much can a trader lose before failing?',h:'Move the sliders and watch where the sample account fails. If the limits differ by challenge type, say so in the notes.',
+ p:[{k:'daily',y:'range',l:'In one day',min:1,max:10,d:5},{k:'overall',y:'range',l:'Overall',min:2,max:20,d:10}]},
+{id:'moving',s:2,t:a=>`Sam grows a $100,000 account to $106,000. Where does Sam fail now?`,h:a=>`Your overall limit is ${v(a,'overall',10)}%. Traders care a lot about this rule.`,
+ p:[{k:'moving',y:'one',o:a=>{const o=v(a,'overall',10);return[`*At ${usd(1e5-o*1e3)}: the limit never moves`,`At ${usd(106000-o*1e3)}: the limit follows the account up`]},ix:1},{k:'lock',y:'one',l:'Does it stop rising when it reaches the starting $100,000?',o:['Yes','No'],show:a=>a.moving===1}]},
+{id:'open',s:2,t:a=>`Sam’s open trade is losing ${usd(v(a,'daily',5)*1e3+100)}. An hour later it closes with a $200 profit. Did Sam fail?`,h:a=>`It is a $100,000 account that started the day at $100,000. The daily limit is ${usd(v(a,'daily',5)*1e3)}.`,
+ p:[{k:'open',y:'one',o:['*Yes, losses on open trades count','No, only closed trades count']}]},
+{id:'allowed',s:2,t:'What are traders allowed to do?',h:'“Challenge only” means it is allowed during the test but not once funded.',
+ p:[{k:'allowed',y:'grid',o:['Yes','Challenge only','No'],r:['Trade around major news','Keep trades open overnight','Keep trades open over the weekend','Use trading robots','Copy trades between their own accounts','Copy another person’s trades']}]},
+{id:'reset',s:2,t:'Sam adds practice money to the account, or resets it. What happens?',h:'Traders control their own practice accounts in the no-cost plan, so this may happen. The platform will need to watch for it.',
+ p:[{k:'reset',y:'one',o:['*The challenge ends','One warning, then it ends','Your team reviews each case']}]},
+{id:'breach',s:2,t:'When a trader breaks a loss limit, can they try again?',h:'The account ends in every case. This is about what you offer next.',
+ p:[{k:'breach',y:'one',o:['*Yes, with a discount on a new challenge','Yes, at full price','Yes, one free second try']},{k:'retry',y:'range',l:'Discount',min:5,max:50,d:10,show:a=>/discount/.test(a.breach)}]},
+
+{id:'share',s:3,t:'How do you share profit with funded traders?',h:'The sample account shows the split on a $6,000 profit.',
+ p:[{k:'share',y:'range',l:'Trader keeps',min:50,max:100,d:80,step:5}]},
+{id:'when',s:3,t:'When can a trader be paid?',h:'More frequent payouts attract traders, but your team sends each one by hand.',
+ p:[{k:'first',y:'one',l:'First payout',o:['After 7 days','*After 14 days','After 30 days']},{k:'often',y:'one',l:'After that',o:['Every week','*Every 14 days','Every month','Whenever they ask']},{k:'min',y:'num',l:'Smallest payout, in US dollars',d:50}]},
+{id:'approve',s:3,t:'Who approves payouts, and how fast?',h:'Choose a promise your team can keep.',
+ p:[{k:'approve',y:'one',l:'Approval',o:['*One person','Two people for large amounts','Always two people']},{k:'speed',y:'one',l:'Paid within',o:['1 working day','*2 working days','5 working days']}]},
+{id:'news',s:3,t:'Sam asks for a payout, but two trades broke a rule. What do you pay?',h:'Sam did not break a loss limit. The two trades used something you do not allow.',
+ p:[{k:'news',y:'one',o:['*Remove the profit from those trades and pay the rest','Refuse the whole payout','Pay in full, with a warning']}]},
+{id:'grow',s:3,t:'Can a funded account grow over time?',h:'Growth rewards good traders, and raises the rewards you may have to pay.',
+ p:[{k:'grow',y:'one',o:['*Yes','No','Later, not at launch']},{k:'growHow',y:'range',l:'Increase each time',min:10,max:100,d:25,step:5,show:a=>a.grow==='Yes'},{k:'growWhen',y:'text',l:'What must they do to earn it? For example, 10% profit in 3 months',show:a=>a.grow==='Yes'}]},
+
+{id:'ident',s:4,t:'When must traders prove who they are?',h:'Your team checks each one by hand, so checking later means less work.',
+ p:[{k:'ident',y:'one',o:['Before buying','*After passing, before funding','Before the first payout']}]},
+{id:'team',s:4,t:'Who on your team does each job?',h:'Write a name or a role. One person can do several.',
+ p:[{k:'tPay',y:'text',l:'Approve and send payouts'},{k:'tId',y:'text',l:'Check identity documents'},{k:'tRisk',y:'text',l:'Review broken rules'},{k:'tSup',y:'text',l:'Answer traders'}]},
+{id:'prio',s:4,t:'What must be ready on launch day?',h:'You have 4 “Launch” choices. Challenges, rules, the trader dashboard and payouts are already included.',max:4,
+ p:[{k:'prio',y:'grid',o:['Launch','Later','No'],r:['Affiliates: people earn by sending you traders','Discount codes','Certificates','Leaderboard','Competitions','Live chat','Phone app','More than one language','Business reports','Card payments']}]},
+{id:'launch',s:4,t:'When and where do you want to launch?',h:'Check the country list with a lawyer. Some countries restrict this business.',
+ p:[{k:'date',y:'date',l:'Target launch date'},{k:'lands',y:'text',l:'Main countries'},{k:'block',y:'text',l:'Countries you will not serve',opt:1}]},
+{id:'last',s:4,t:'Who gives the final yes, and what did we miss?',h:'One person should approve the finished requirements.',
+ p:[{k:'final',y:'text',l:'Name of the person who approves'},{k:'miss',y:'area',l:'Anything we did not ask about?',opt:1}]}
+];
+let S={a:{},skip:{},note:{},done:{},at:'accept'}, err='';
+const A=()=>S.a, has=(a,w)=>(a.routes||[]).some(x=>x.startsWith(w)), v=(a,k,d)=>a[k]??d;
+const f=x=>typeof x==='function'?x(A()):x, bare=s=>s.replace(/^\*/,'');
+const live=()=>Q.filter(q=>!q.show||q.show(A())), parts=q=>q.p.filter(p=>!p.show||p.show(A()));
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Online saving. One request at a time, always the newest answers, retried until it works.
+const C=window.QCONFIG||{};let dirty=false,busy=false,timer,wantSend=false;
+const rpc=(fn,body,keepalive)=>fetch(C.url+'/rest/v1/rpc/'+fn,{method:'POST',keepalive,headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
+const tell=t=>{$('sync').textContent=t};
+const payload=()=>({p_id:S.id,p_answers:S,p_report:report(),p_submit:wantSend});
+async function push(){
+ clearTimeout(timer);if(busy||!dirty)return;busy=true;dirty=false;const sent=wantSend;tell('Saving…');let good=true;
+ try{await rpc('questionnaire_save',payload());if(sent){wantSend=false;S.sent=Date.now();store();if(S.at==='review')draw()}}catch{good=false;dirty=true}
+ busy=false;
+ if(good)tell('Saved');else tell('Not saved online yet. Trying again. Keep this page open.');
+ if(dirty)timer=setTimeout(push,good?600:5000);
+}
+const save=()=>{S.ts=Date.now();if(!S.id)S.id=crypto.randomUUID();if(location.hash!=='#r-'+S.id)history.replaceState(null,'','#r-'+S.id);store();dirty=true;tell('Saving…');clearTimeout(timer);timer=setTimeout(push,800)};
+addEventListener('pagehide',()=>{if(dirty&&S.id)rpc('questionnaire_save',payload(),true).catch(()=>{})});
+addEventListener('online',push);
+const ok=p=>{const x=A()[p.k]??p.d;if(p.opt||p.y==='range')return true;if(p.y==='grid')return p.r.every((_,i)=>x?.[i]);if(p.y==='prices')return x&&Object.keys(x).length>0&&Object.values(x).every(n=>+n>0);if(p.y==='many')return x?.length>0;if(p.y==='num')return +x>0;return x!==undefined&&String(x).trim()!==''};
+
+function part(p){
+ const x=A()[p.k]??p.d, id='f-'+p.k, lab=p.l?`<label class="lab" for="${id}">${esc(p.l)}${p.opt&&!/if you/.test(p.l)?' (optional)':''}</label>`:'';
+ const leg=`<legend>${esc(p.l||'Choose '+(p.y==='many'||p.y==='prices'?'all that apply':'one'))}</legend>`;
+ if(p.y==='one'||p.y==='many')return`<fieldset>${leg}${f(p.o).map((o,i)=>{const b=bare(o),val=p.ix?i:b,on=p.y==='many'?x?.includes(b):x===val;return`<label class="opt"><input type="${p.y==='many'?'checkbox':'radio'}" id="${id}-${i}" name="${id}" data-k="${p.k}" data-v="${esc(val)}"${on?' checked':''}><span>${esc(b)}</span>${o[0]==='*'?'<small>Common choice</small>':''}</label>`}).join('')}</fieldset>`;
+ if(p.y==='grid')return`<div>${p.r.map((r,i)=>`<div class="row" role="radiogroup" aria-labelledby="${id}-l${i}"><span id="${id}-l${i}">${esc(r)}</span><span class="seg">${p.o.map((o,j)=>`<label><input type="radio" id="${id}-${i}-${j}" name="${id}-${i}" data-k="${p.k}" data-r="${i}" data-v="${o}"${x?.[i]===o?' checked':''}>${o}</label>`).join('')}</span></div>`).join('')}</div>`;
+ if(p.y==='prices')return`<fieldset>${leg}${p.o.map(n=>{const on=x&&n in x;return`<div class="price"><label class="opt"><input type="checkbox" id="${id}-${n}" data-k="${p.k}" data-size="${n}"${on?' checked':''}><span>${usd(n)}</span>${p.c.includes(n)?'<small>Common</small>':''}</label>${on?`<input type="number" min="1" inputmode="decimal" id="${id}-p${n}" data-k="${p.k}" data-price="${n}" placeholder="Price $" aria-label="Price for ${usd(n)}" value="${esc(x[n])}">`:''}</div>`}).join('')}</fieldset>`;
+ if(p.y==='range')return`<fieldset>${lab}<output id="o-${p.k}" for="${id}">${x}${p.u||'%'}</output><input type="range" id="${id}" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${x}"></fieldset>`;
+ if(p.y==='area')return`<fieldset>${lab}<textarea rows="4" id="${id}" data-k="${p.k}">${esc(x??'')}</textarea></fieldset>`;
+ return`<fieldset>${lab}<input type="${{num:'number',date:'date'}[p.y]||'text'}"${p.y==='num'?' min="1" inputmode="decimal"':''} id="${id}" data-k="${p.k}" value="${esc(x??'')}"></fieldset>`;
+}
+function clash(){
+ const a=A(),c=[],D=S.done,d=v(a,'daily',5),o=v(a,'overall',10);
+ if(D.loss&&d>=o)c.push(['loss',`The daily limit (${d}%) is not smaller than the overall limit (${o}%), so the daily limit never matters.`]);
+ if(D.time&&/fixed/.test(a.limit)&&+a.limitDays<v(a,'minDays',4))c.push(['time','The minimum trading days are longer than the time limit, so nobody could pass.']);
+ if(a.accept?.[2]==='Agree'&&a.prio?.[9]==='Launch')c.push(['prio','You agreed to crypto only, but want card payments at launch. Cards carry fees.']);
+ if(/discount/.test(a.breach)&&a.prio?.[1]==='No')c.push(['prio','You offer a discount to try again, but marked discount codes as not needed.']);
+ if(/Whenever/.test(a.often)&&a.speed==='1 working day')c.push(['approve','Payouts at any time, paid by hand within 1 working day, is a lot of work. Can your team do it?']);
+ return c.filter(x=>!S.skip[x[0]]);
+}
+function text(q){
+ if(S.skip[q.id])return'To discuss';if(!S.done[q.id])return'Not answered';
+ return parts(q).map(p=>{let x=A()[p.k]??p.d;if(x===undefined||x==='')return'';
+  if(p.y==='grid')x=p.r.map((r,i)=>`${r.replace(/\.$/,'')}: ${x[i]}`).join('\n');
+  else if(p.y==='prices')x=Object.entries(x).map(([n,m])=>`${usd(n)} account for $${m}`).join('\n');
+  else if(p.y==='many')x=x.join('\n');else if(p.y==='range')x+=p.u||'%';else if(p.ix)x=bare(f(p.o)[x]);
+  return p.l&&p.y!=='grid'?`${p.l.replace(/\?$/,'')}: ${x}`:x}).filter(Boolean).join('\n');
+}
+const report=()=>{const c=clash();return'PROP FIRM REQUIREMENTS: CLIENT ANSWERS\nForex only, no system fees\n'+SECS.map((s,i)=>`\n## ${s}\n`+live().filter(q=>q.s===i).map(q=>`\n${f(q.t)}\n${text(q)}${S.note[q.id]?'\nNote: '+S.note[q.id]:''}\n`).join('')).join('')+(c.length?'\n## Answers that do not fit together\n'+c.map(x=>'- '+x[1]).join('\n')+'\n':'')};
+function card(){
+ const a=A(),sz=Object.keys(a.sizes||{}).map(Number),n=sz.length?Math.max(...sz):1e5,only=has(a,'One')&&!has(a,'Two')&&!has(a,'Three'),noT=a.routes&&!a.routes.some(x=>/step/.test(x)),t=only?v(a,'one',10):v(a,'t1',8),d=v(a,'daily',5),o=v(a,'overall',10),s=v(a,'share',80);
+ $('cap').textContent=`A ${usd(n)} account on its first day. It changes with your answers.`;
+ $('lad').innerHTML=(noT?'':`<p><span>${only?'Passes':'Passes first step'}</span><span>${usd(n*(1+t/100))}</span></p><div style="flex:${t}">Profit to make: ${usd(n*t/100)}</div>`)+`<p><span>Starts</span><span>${usd(n)}</span></p>`+(d<o?`<div style="flex:${d}">Can lose today: ${usd(n*d/100)}</div><p><span>Fails on day one</span><span>${usd(n*(1-d/100))}</span></p><div style="flex:${o-d}">Can still lose on later days: ${usd(n*(o-d)/100)}</div>`:`<div style="flex:${o}">Can lose: ${usd(n*o/100)}</div>`)+`<p class="hit"><span>Fails overall</span><span>${usd(n*(1-o/100))}</span></p>`;
+ $('split').textContent=`Once funded, a $6,000 profit pays the trader ${usd(60*s)} and leaves you ${usd(60*(100-s))}.`;
+}
+function draw(focus){
+ const L=live(),rev=S.at==='review';let i=L.findIndex(q=>q.id===S.at);if(i<0&&!rev){i=0;S.at=L[0].id}
+ const q=L[i];
+ $('nav').innerHTML=SECS.map((s,n)=>{const m=L.filter(z=>z.s===n),d=m.filter(z=>S.done[z.id]||S.skip[z.id]).length;return`<button type="button" data-go="${m[0].id}"${!rev&&q.s===n?' aria-current="step"':''}>${s} ${d}/${m.length}</button>`}).join('')+`<button type="button" data-go="review"${rev?' aria-current="step"':''}>Summary</button>`;
+ $('side').hidden=rev;$('main').className=rev?'wide':'';
+ if(rev){
+  const c=clash(),open=L.filter(z=>S.skip[z.id]),left=L.filter(z=>!S.done[z.id]&&!S.skip[z.id]);
+  $('q').innerHTML=`<h1 tabindex="-1" id="h">Is this what you want?</h1><p class="help">Check each answer and change anything that is wrong. ${left.length?`<mark>${left.length} not answered</mark> `:''}${open.length?`<mark>${open.length} to discuss</mark>`:''}</p>
+  ${c.length?`<h2>These answers do not fit together</h2>${c.map(x=>`<div class="row"><span class="warn">${esc(x[1])}</span><button type="button" data-go="${x[0]}">Fix this</button></div>`).join('')}`:''}
+  ${SECS.map((s,n)=>`<h2>${s}</h2><dl>${L.filter(z=>z.s===n).map(z=>{const t=text(z),m=/^(To discuss|Not answered)$/.test(t);return`<div><dt>${esc(f(z.t))}</dt><dd>${m?`<mark>${t}</mark>`:esc(t)}${S.note[z.id]?`\n<em>Note: ${esc(S.note[z.id])}</em>`:''}</dd><button type="button" data-go="${z.id}" aria-label="Change: ${esc(f(z.t))}">Change</button></div>`}).join('')}</dl>`).join('')}
+  <h2>Send your answers</h2><p class="help">${S.sent?'<mark>Sent</mark> Your developer has your answers. You can still change them, and changes save by themselves.':wantSend?'Sending…':'Press the button when you are happy with the summary.'}</p><div class="acts" style="margin:0 0 24px"><button type="button" class="go" data-send>${S.sent?'Send again':'Send my answers'}</button><button type="button" data-link>Copy my private link</button><span id="linked" role="status"></span></div><p class="help">Your private link opens these answers on another device. Anyone who has it can read and change them.</p><textarea id="out" readonly aria-label="Your answers as text">${esc(report())}</textarea>
+  <div class="acts"><button type="button" data-copy="out">Copy as text</button><span id="said" role="status"></span></div>`;
+ }else{
+  const c=clash().filter(x=>x[0]===q.id);
+  $('q').innerHTML=`<p id="count">Question ${i+1} of ${L.length}</p><h1 tabindex="-1" id="h">${esc(f(q.t))}</h1><p class="help">${esc(f(q.h))}</p>${c.map(x=>`<p class="warn">${esc(x[1])}</p>`).join('')}
+  <form id="form" novalidate>${parts(q).map(part).join('')}
+  ${q.broker?`<p class="lab">Message to send the broker</p><blockquote id="msg">${esc(BROKER)}</blockquote><p><button type="button" data-copy="msg">Copy message</button> <span id="said" role="status"></span></p>`:''}
+  <label class="lab" for="note" style="margin-top:20px">Notes (optional)</label><textarea id="note" rows="2">${esc(S.note[q.id]||'')}</textarea>
+  <p class="err" role="alert" id="err">${esc(err)}</p>
+  <div class="acts">${i?'<button type="button" data-back>Back</button>':''}<button class="go">${i===L.length-1?'See summary':'Next'}</button><button type="button" data-skip>Not sure, let’s discuss</button></div></form>`;
+ }
+ card();if(focus){$('h').focus({preventScroll:true});scrollTo(0,0)}
+}
+const go=id=>{S.at=id;err='';save();draw(true)};
+const next=()=>{const L=live(),i=L.findIndex(q=>q.id===S.at);go(L[i+1]?.id||'review')};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go)go(b.dataset.go);
+ else if('back'in b.dataset){const L=live();go(L[L.findIndex(q=>q.id===S.at)-1].id)}
+ else if('skip'in b.dataset){S.skip[S.at]=1;delete S.done[S.at];next()}
+ else if('send'in b.dataset){wantSend=true;save();draw();push()}
+ else if('link'in b.dataset){const u=location.href.split('#')[0]+'#r-'+S.id;try{await navigator.clipboard.writeText(u);$('linked').textContent='Copied'}catch{$('linked').textContent=u}}
+ else if(b.dataset.copy){const el=$(b.dataset.copy);try{await navigator.clipboard.writeText(el.value??el.textContent);$('said').textContent='Copied'}catch{if(el.select)el.select();else getSelection().selectAllChildren(el);$('said').textContent='Selected. Press Ctrl+C or Cmd+C to copy.'}}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const q=Q.find(q=>q.id===S.at),bad=parts(q).find(p=>!ok(p));
+ if(bad)err=bad.y==='grid'?'Choose an answer on every line, or choose “Not sure, let’s discuss”.':bad.y==='prices'?'Choose at least one size and give each one a price, or choose “Not sure, let’s discuss”.':`Please answer${bad.l?` “${bad.l}”`:' this question'}, or choose “Not sure, let’s discuss”.`;
+ else if(q.max&&Object.values(A()[q.p[0].k]).filter(x=>x==='Launch').length>q.max)err=`Choose no more than ${q.max} for launch. Move the others to “Later”.`;
+ else{err='';const seen=S.done[q.id];S.done[q.id]=1;delete S.skip[q.id];const c=clash().some(x=>x[0]===q.id);if(c&&!seen){save();draw(true);return}next();return}
+ $('err').textContent=err});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,a=A();if(t.id==='note'){S.note[S.at]=t.value;save();return}if(!k)return;
+ let re=0;
+ if(t.dataset.price)a[k][t.dataset.price]=t.value;
+ else if(t.dataset.size){a[k]={...a[k]};t.checked?a[k][t.dataset.size]='':delete a[k][t.dataset.size];re=1}
+ else if(t.dataset.r)a[k]={...a[k],[t.dataset.r]:t.dataset.v};
+ else if(t.type==='checkbox'){const s=new Set(a[k]);t.checked?s.add(t.dataset.v):s.delete(t.dataset.v);a[k]=[...s]}
+ else if(t.type==='radio'){a[k]=k==='moving'?+t.dataset.v:t.dataset.v;re=1}
+ else if(t.type==='range'){a[k]=+t.value;const p=Q.flatMap(q=>q.p).find(p=>p.k===k);$('o-'+k).textContent=t.value+(p.u||'%')}
+ else a[k]=t.value;
+ save();if(re){const id=t.id;draw();$(id)?.focus()}else card()});
+async function start(){
+ const id=location.hash.match(/^#r-([0-9a-f-]{36})$/)?.[1];let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(id&&o?.id!==id)o=null;
+ const want=id||o?.id;
+ if(want){tell('Loading your answers…');let far;
+  try{far=await rpc('questionnaire_load',{p_id:want})}
+  catch{if(!o){$('q').innerHTML='<h1>Your answers could not be loaded</h1><p class="help">Check your internet connection, then reload this page. Your saved answers have not been changed.</p>';$('side').hidden=true;tell('');return}}
+  if(far?.a&&(!o||(far.ts||0)>=(o.ts||0)))o=far;else if(o){dirty=true}
+  tell('');
+ }
+ if(o?.a)S={...S,...o};if(want)S.id=want;
+ // Loaded values are data, never markup: sliders must be plain numbers.
+ for(const p of Q.flatMap(q=>q.p))if(p.y==='range'&&S.a[p.k]!==undefined)S.a[p.k]=Number(S.a[p.k])||p.d;
+ store();draw();if(dirty)push();else if(want)tell('Saved');
+}
+addEventListener('hashchange',()=>location.reload());
+start();
+}</script></body></html>

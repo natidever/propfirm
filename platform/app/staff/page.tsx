@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { ActionForm } from "@/components/ActionForm";
+import { Card, Empty, EventList, Facts, Field, Section, Shell } from "@/components/ui";
+import { countryName } from "@/lib/countries";
+import { requireMe, rows, type Account, type Event, type Payout } from "@/lib/data";
+import { usd, when } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Staff" };
+
+function Row({ a, facts, children }: { a: Account; facts: [string, ReactNode][]; children: ReactNode }) {
+  return (
+    <Card>
+      <div>
+        <h3 className="text-[1.05rem] font-semibold tracking-[-0.01em]">{a.full_name} · {usd(a.size)} · {a.plan_name}{a.phase > 0 && (a.funded ? " · Funded" : ` · Step ${a.phase}`)}</h3>
+        <p className="text-[0.85rem] break-words text-muted">{a.email}{a.country && ` · ${countryName(a.country)}`}</p>
+      </div>
+      <Facts items={facts} />
+      {children}
+      <details>
+        <summary className="cursor-pointer text-[0.85rem] font-semibold text-muted">{a.status === "payment" ? "Refuse this payment" : "End this account"}</summary>
+        <div className="mt-3"><ActionForm fn="staff_refuse" args={{ p_account: a.id }} label={a.status === "payment" ? "Refuse" : "End account"} tone="danger"><Field label="Reason, shown to the trader" name="p_reason" /></ActionForm></div>
+      </details>
+    </Card>
+  );
+}
+
+export default async function StaffPage() {
+  const me = await requireMe();
+  if (!me.is_staff) notFound();
+  const db = await createClient();
+  const [open, payouts, events] = await Promise.all([
+    rows<Account>(db.from("account_list").select("*").in("status", ["payment", "passed", "active"]).order("created_at")),
+    rows<Payout>(db.from("payout_list").select("*").eq("status", "requested").order("created_at")),
+    rows<Event>(db.from("events").select("*").order("id", { ascending: false }).limit(50)),
+  ]);
+  const by = (status: Account["status"]) => open.filter((a) => a.status === status);
+  const unchecked = open.filter((a) => !a.identity_ok && (a.status === "passed" || (a.status === "active" && a.funded)));
+  const names = Object.fromEntries(open.map((a) => [a.trader, a.full_name]));
+  return (
+    <Shell me={me}>
+      <h1 className="text-[1.75rem] font-semibold tracking-[-0.025em]">Staff</h1>
+      <Section title={`Payments to check (${by("payment").length})`}>
+        {by("payment").map((a) => (
+          <Row key={a.id} a={a} facts={[["Should have paid", usd(a.price)], ["Transaction", a.tx], ["Type", a.retry_of ? "Discounted retry" : "New"]]}>
+            <ActionForm fn="staff_start" args={{ p_account: a.id }} label="Payment received, start account" />
+          </Row>
+        ))}
+        {!by("payment").length && <Empty>No payments are waiting.</Empty>}
+      </Section>
+      <Section title={`Identity to check (${unchecked.length})`}>
+        {unchecked.map((a) => (
+          <Row key={a.id} a={a} facts={[["Why", a.status === "passed" ? "Passed, waiting for a funded account" : "Instant account, needed before the first payout"]]}>
+            <ActionForm fn="staff_identity" args={{ p_trader: a.trader, p_ok: "true" }} label="Identity is checked" tone="outline">
+              <p className="w-full text-[0.9rem] text-caution">Ask this trader for their identity document and check it first.</p>
+            </ActionForm>
+          </Row>
+        ))}
+        {!unchecked.length && <Empty>Nobody is waiting.</Empty>}
+      </Section>
+      <Section title={`Payouts to decide (${payouts.length})`}>
+        {payouts.map((p) => (
+          <Card key={p.id}>
+            <h3 className="text-[1.05rem] font-semibold tracking-[-0.01em]">{p.full_name} · {usd(p.amount)}</h3>
+            <Facts items={[["Account", usd(p.size)], ["Account status", p.account_status], ["Profit taken out", usd(p.profit)], ["Pay to wallet", p.wallet], ["Requested", when(p.created_at)]]} />
+            <Link href={`/trade/${p.account}`} className="inline-block text-[0.9rem] font-semibold text-blue hover:text-blue-hover">Check this trader’s trades first</Link>
+            <ActionForm fn="staff_pay" args={{ p_payout: p.id }} label="Mark as paid"><Field label="Transaction ID" name="p_tx" minLength={10} /></ActionForm>
+            <ActionForm fn="staff_refuse_payout" args={{ p_payout: p.id }} label="Refuse payout" tone="danger"><Field label="Reason, shown to the trader" name="p_reason" /></ActionForm>
+          </Card>
+        ))}
+        {!payouts.length && <Empty>No payouts are waiting.</Empty>}
+      </Section>
+      <Section title={`Trading now (${by("active").length})`}>
+        {by("active").map((a) => (
+          <Row key={a.id} a={a} facts={[["Balance", usd(a.balance!)], ["Equity", usd(a.equity!)], ["Fails at", usd(a.fail_at!)], ["Target", a.target ? usd(a.target) : "None"], ["Trading days", a.traded_days]]}>
+            <Link href={`/trade/${a.id}`} className="btn btn-outline">See trades</Link>
+          </Row>
+        ))}
+        {!by("active").length && <Empty>No accounts are trading.</Empty>}
+      </Section>
+      <Section title="Latest activity">
+        <EventList events={events} names={names} />
+      </Section>
+    </Shell>
+  );
+}
