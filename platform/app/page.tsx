@@ -2,20 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChallengeChart, FailChart } from "@/components/ChallengeChart";
 import { ChallengePicker } from "@/components/ChallengePicker";
-import { FIRM, Gauge, Logo } from "@/components/ui";
+import { FIRM, Logo } from "@/components/ui";
 import { NOT_SERVED } from "@/lib/countries";
 import { getMe, getOffer } from "@/lib/data";
-import { cash, usd } from "@/lib/format";
+import { usd } from "@/lib/format";
 import desk from "./desk.png";
 
-const LINKS = [["#challenges", "Challenges"], ["#platform", "Platform"], ["#how", "How it works"], ["#rules", "Rules"], ["#questions", "Questions"]];
+const LINKS = [["#challenges", "Challenges"], ["#platform", "Platform"], ["#how", "How it works"], ["#rules", "Rules"], ["#questions", "FAQ"]];
 
 export default async function Home() {
   const [me, { settings: s, plans, offers }] = await Promise.all([getMe(), getOffer()]);
   const cheapest = offers.reduce((a, b) => (b.price < a.price ? b : a)), largest = Math.max(...offers.map((o) => o.size));
   const shown = plans.find((p) => p.targets.length === 1) ?? plans.find((p) => p.targets.length)!;
-  // The example account under the platform picture: up 1.3% today after starting the day at 2%.
-  const size = 100000, equity = size * 1.013, dayFails = size * (1.02 - s.daily / 100), fails = size * (1 - s.overall / 100), goal = (size * shown.targets[0]) / 100;
   const steps = [
     ["Today", "Choose an account", s.demo_pay ? "Pick a size and make a demo payment. No money is taken, and your account opens straight away." : "Pick a size and pay in crypto. Your account opens once we have checked the payment."],
     [s.limit_days ? `${s.limit_days} days for each step` : "At your own pace", "Reach the profit target", `Trade on at least ${s.min_days} days, and stay above the ${s.daily}% daily and ${s.overall}% overall loss limits.`],
@@ -81,11 +79,6 @@ export default async function Home() {
               <div className="overflow-hidden rounded-[18px] bg-raised p-2 shadow-[0_30px_80px_rgb(0_0_0/0.45)]">
                 <Image src={desk} alt="The trading screen: currency pairs with live prices beside an hourly EUR/USD chart" sizes="(min-width: 1240px) 1176px, (min-width: 640px) 100vw, 640px" className="h-[240px] w-full rounded-[12px] object-cover object-right sm:h-auto" />
               </div>
-              <div className="mt-3 grid gap-x-8 gap-y-4 rounded-[18px] bg-ground p-5 text-text sm:grid-cols-3 sm:p-6">
-                <Gauge label="Daily loss left" value={cash(equity - dayFails)} share={(equity - dayFails) / ((size * s.daily) / 100)} color="bg-navy" hint={`Fails at ${usd(dayFails)}`} />
-                <Gauge label="Overall loss left" value={cash(equity - fails)} share={1} color="bg-navy" hint={`Fails at ${usd(fails)}`} />
-                <Gauge label="Profit target" value={`${cash(equity - size)} of ${usd(goal)}`} share={(equity - size) / goal} color="bg-ok" hint={`Example ${usd(size)} account`} />
-              </div>
             </div>
           </div>
         </section>
@@ -120,7 +113,7 @@ export default async function Home() {
 
         <section id="questions" className="scroll-mt-16 px-4 py-20 sm:px-8 sm:py-28">
           <div className="mx-auto max-w-[820px]">
-            <h2 className={`${H2} mb-8`}>Questions</h2>
+            <h2 className={`${H2} mb-8`}>FAQ</h2>
             <div className="divide-y divide-line border-y border-line">
               {asks.map(([ask, answer]) => (
                 <details key={ask} name="ask" className="ask">
