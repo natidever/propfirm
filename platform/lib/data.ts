@@ -6,7 +6,7 @@ import { createClient } from "./supabase/server";
 
 export type Settings = {
   /** USDT wallets: on Tron, and on BNB Chain. */
-  pay_to: string; pay_to_bnb: string; news_minutes: number; demo_pay: boolean; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
+  pay_to: string; pay_to_bnb: string; news_minutes: number; demo_pay: boolean; demo_prices: boolean; cfds: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
   first_payout_days: number; first_payout_traded: number; payout_days: number; min_payout: number; retry_discount: number; replace_discount: number; max_total: number;
   grow_percent: number; grow_profit: number; grow_months: number; grow_payouts: number; invite_percent: number; min_invite_payout: number;
 };

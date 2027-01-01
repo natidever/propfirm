@@ -149,7 +149,7 @@ test("nobody can trade, read or close on someone else's account", async () => {
 test("bad sizes, unknown pairs and old prices are refused", async () => {
   const id = await w.open("2-step");
   for (const lots of [0, -1, 0.001, 1.005, 101, "NaN", null]) await assert.rejects(w.trade1(id, 1, lots), /Lots must be/);
-  await assert.rejects(w.trade1(id, 1, 1, "US30"), /Choose a currency pair/);
+  await assert.rejects(w.trade1(id, 1, 1, "US30"), /not offered/);
   await assert.rejects(w.trade1(id, 2), /buy or sell/);
   await w.db.exec("update symbols set at = now() - interval '11 seconds'");
   await assert.rejects(w.trade1(id), /no live price/);
@@ -189,7 +189,8 @@ test("candles: history joins up, longer periods add up, ticks update the last on
 
 test("demo prices stay realistic and agree with each other", async () => {
   await w.reset();
-  await w.db.exec("do $$ begin for i in 1..3600 loop perform public.move_demo_prices(); end loop; end $$");
+  // An hour, in short transactions: one long one cannot clean up after itself and gets slow.
+  for (let i = 0; i < 36; i++) await w.db.exec("do $$ begin for i in 1..100 loop perform public.move_demo_prices(); end loop; end $$");
   const s = Object.fromEntries((await w.db.query("select symbol, bid::float8, ask::float8, spread::float8, digits from symbols")).rows.map((r) => [r.symbol, r]));
   assert.ok(Math.abs(s.EURUSD.bid / 1.1 - 1) < 0.01, "less than 1% in an hour");
   assert.ok(Math.abs(s.EURGBP.bid - s.EURUSD.bid / s.GBPUSD.bid) < 0.0002, "no free money between pairs");
@@ -218,7 +219,7 @@ async function serve(answers) {
   for (const [url, body, status = 200] of answers) await w.db.query("insert into extensions.answer values ($1, $2, $3)", [url, status, typeof body === "string" ? body : JSON.stringify(body)]);
 }
 const quote = (bid, ask, more = {}) => ({ bid, ask, stale: false, marketState: "open", lastQuoteAt: new Date().toISOString(), ...more });
-const LATEST = "https://biquote.io/api/latest?symbols=EURUSD&symbols=GBPUSD&symbols=USDJPY&symbols=USDCHF&symbols=AUDUSD&symbols=USDCAD&symbols=NZDUSD&symbols=EURGBP&symbols=EURCHF";
+const LATEST = "https://biquote.io/api/latest?symbols=EURUSD&symbols=GBPUSD&symbols=USDJPY&symbols=USDCHF&symbols=AUDUSD&symbols=USDCAD&symbols=NZDUSD&symbols=EURGBP&symbols=EURCHF&symbols=XAUUSD&symbols=XAGUSD&symbols=USOIL&symbols=UKOIL&symbols=US30&symbols=US500&symbols=USTEC&symbols=UK100&symbols=JP225";
 
 test("live prices: good quotes are used, bad ones ignored, and a dead feed pauses trading", async () => {
   const now = async () => Object.fromEntries((await w.db.query("select symbol, bid::float8, ask::float8, at > clock_timestamp() - interval '10 seconds' as live from symbols")).rows.map((r) => [r.symbol, r]));

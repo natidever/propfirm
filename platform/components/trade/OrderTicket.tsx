@@ -51,20 +51,20 @@ export function OrderTicket({ quote, free, disabled, act }: { quote: Quote; free
       <dl className="space-y-1 text-[0.8rem] [&>div]:flex [&>div]:justify-between [&_dt]:text-faint">
         <div><dt>Margin needed</dt><dd className={margin > free ? "text-danger" : ""}>{cash(margin)}</dd></div>
         <div><dt>Free margin</dt><dd>{cash(free)}</dd></div>
-        <div><dt>One pip</dt><dd>{cash(size * quote.value * step * 10)}</dd></div>
+        {quote.kind === "forex" ? <div><dt>One pip</dt><dd>{cash(size * quote.value * step * 10)}</dd></div> : <div><dt>If the price moves by 1</dt><dd>{cash(size * quote.value)}</dd></div>}
         {risk !== null && <div><dt>At stop loss</dt><dd className={risk < 0 ? "text-danger" : "text-ok"}>about {cash(risk)}</dd></div>}
         {reward !== null && <div><dt>At take profit</dt><dd className={reward < 0 ? "text-danger" : "text-ok"}>about {cash(reward)}</dd></div>}
       </dl>
       <div className="grid grid-cols-2 gap-2">
         {([-1, 1] as const).map((s) => (
-          <button key={s} type="button" disabled={disabled} onClick={() => send(s)}
+          <button key={s} type="button" disabled={disabled || !quote.live} onClick={() => send(s)}
             className={`cursor-pointer rounded-[10px] px-3 py-2.5 text-left text-white disabled:cursor-not-allowed disabled:opacity-40 ${s === 1 ? "bg-ok hover:brightness-110" : "bg-danger hover:brightness-110"}`}>
             <span className="block text-[0.8rem] font-medium">{sideName(s)}{kind !== "market" && ` ${kind}`}</span>
             <span className="block text-[1.05rem] font-semibold">{kind === "market" ? closePrice(-s, quote).toFixed(quote.digits) : optional(price)?.toFixed(quote.digits) ?? "Set a price"}</span>
           </button>
         ))}
       </div>
-      <p className="text-center text-[0.75rem] text-faint">Spread {((quote.ask - quote.bid) / step / 10).toFixed(1)} pips</p>
+      <p className="text-center text-[0.75rem] text-faint">{quote.live ? `Spread ${quote.kind === "forex" ? `${((quote.ask - quote.bid) / step / 10).toFixed(1)} pips` : (quote.ask - quote.bid).toFixed(quote.digits)}` : "This market is closed now."}</p>
     </form>
   );
 }

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { News } from "@/lib/data";
 import { cash, signed, usd, when } from "@/lib/format";
-import { pairName, rpc, sideName, type TradingState } from "@/lib/trading";
+import { KINDS, pairName, rpc, sideName, type TradingState } from "@/lib/trading";
 import { Gauge, roomColor } from "../ui";
 import { OrderTicket } from "./OrderTicket";
 import { PriceChart, type Line } from "./PriceChart";
@@ -125,17 +125,20 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
       {!active && <p role="alert" className="rounded-[10px] bg-navy px-4 py-3 text-center text-[0.92rem] font-semibold text-white">{a.status === "passed" ? "You passed. We will check your identity, then start your funded account." : `This account has ${a.status}. ${a.reason ?? ""}`}</p>}
 
       <main className="grid min-h-0 flex-1 gap-2 lg:grid-cols-[210px_minmax(0,1fr)_290px] lg:grid-rows-[minmax(0,1fr)_minmax(180px,32%)]">
-        <nav aria-label="Currency pairs" className={`${PANEL} flex gap-1 overflow-x-auto p-1.5 lg:block lg:overflow-y-auto`}>
-          {state.symbols.map((q) => {
-            const move = q.bid - (snap.before[q.symbol] ?? q.bid);
+        <nav aria-label="Markets" className={`${PANEL} flex gap-1 overflow-x-auto p-1.5 lg:block lg:overflow-y-auto`}>
+          {state.symbols.map((q, i) => {
+            const move = q.bid - (snap.before[q.symbol] ?? q.bid), first = q.kind !== state.symbols[i - 1]?.kind && state.symbols.some((x) => x.kind !== "forex");
             return (
-              <button key={q.symbol} aria-pressed={q.symbol === view.symbol} onClick={() => pick(q.symbol)}
+              <Fragment key={q.symbol}>
+              {first && <p className="hidden px-3 pt-3 pb-1 text-[0.75rem] font-semibold text-muted first:pt-1 lg:block">{KINDS[q.kind]}</p>}
+              <button aria-pressed={q.symbol === view.symbol} onClick={() => pick(q.symbol)}
                 className={`shrink-0 cursor-pointer rounded-[9px] px-3 py-2 text-left lg:flex lg:w-full lg:items-center lg:justify-between ${q.symbol === view.symbol ? "bg-blue-soft" : "hover:bg-raised"}`}>
                 <span className="block text-[0.86rem] font-semibold">{pairName(q.symbol)}</span>
                 <span className={`block text-[0.82rem] lg:text-right ${move > 0 ? "text-ok" : move < 0 ? "text-danger" : "text-muted"}`}>
                   <span className="block">{q.bid.toFixed(q.digits)}</span><span className="hidden lg:block">{q.ask.toFixed(q.digits)}</span>
                 </span>
               </button>
+              </Fragment>
             );
           })}
         </nav>

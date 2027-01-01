@@ -20,7 +20,7 @@ export default async function RulesPage() {
     ["Overall loss", `Lose no more than ${s.overall}% of the account size in total. On funded ${plans.filter((p) => p.trails).map((p) => p.name.toLowerCase()).join(" and ")} accounts, this limit rises with your highest equity and stops at the starting balance.`],
     ["Open trades count", "A losing trade counts while it is still open, so the limit can end an account before you close it."],
     ["Trading days", `Trade on at least ${s.min_days} days in each step${s.limit_days ? `, and finish it within ${s.limit_days} days` : ""}.`],
-    ["Markets", `Major forex pairs, with leverage up to 1:${s.leverage} and no commission.`],
+    ["Markets", `Major forex pairs, with leverage up to 1:${s.leverage}${s.cfds ? ". Gold and silver up to 1:20, oil and indices up to 1:10" : ""}. No commission.`],
     ["Holding trades", "You can hold trades overnight and over the weekend."],
     ["News", `You can trade around news in the challenge. On a funded account, do not open or close a trade from ${s.news_minutes} minutes before to ${s.news_minutes} minutes after big news about either currency of the pair. If you do, we can refuse the whole payout. The trading screen warns you an hour before.`],
     ["Not allowed", "Trading robots, and copying another person’s trades. You can copy between your own accounts."],

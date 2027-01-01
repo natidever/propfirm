@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Empty, Section } from "@/components/ui";
 import { cash, signed, when } from "@/lib/format";
+import { pairName } from "@/lib/trading";
 import { results, type Trade } from "@/lib/results";
 
-const pair = (s: string) => `${s.slice(0, 3)}/${s.slice(3)}`, color = (n: number) => (n > 0 ? "text-ok" : n < 0 ? "text-danger" : "");
+const color = (n: number) => (n > 0 ? "text-ok" : n < 0 ? "text-danger" : "");
 const LATEST = 100;
 
 /** Figures, a month of daily profit, and the closed trades. `path` is this page, for the month links. */
@@ -12,7 +13,7 @@ export function Results({ trades, month, path }: { trades: Trade[]; month?: stri
   const r = results(trades);
   const figures: [string, string, string?][] = [
     ["Profit", signed(r.profit), color(r.profit)], ["Win rate", `${r.winRate!.toFixed(1)}%`], ["Average win", r.win === null ? "None" : cash(r.win)], ["Average loss", r.loss === null ? "None" : cash(-r.loss)],
-    ["Trades", String(r.trades)], ["Lots", String(r.lots)], ["Average win to loss", r.win !== null && r.loss !== null ? `${(r.win / -r.loss).toFixed(2)} to 1` : "Not yet"], ["Most traded", pair(r.pair!)],
+    ["Trades", String(r.trades)], ["Lots", String(r.lots)], ["Average win to loss", r.win !== null && r.loss !== null ? `${(r.win / -r.loss).toFixed(2)} to 1` : "Not yet"], ["Most traded", pairName(r.pair!)],
   ];
   return (
     <>
@@ -29,7 +30,7 @@ export function Results({ trades, month, path }: { trades: Trade[]; month?: stri
             <tbody>
               {trades.slice(0, LATEST).map((t) => (
                 <tr key={t.ticket} className="whitespace-nowrap">
-                  <td className="font-semibold">{pair(t.symbol)}</td><td>{t.side === 1 ? "Buy" : "Sell"}</td><td>{t.lots}</td><td className={`text-right font-semibold ${color(t.profit)}`}>{signed(t.profit)}</td><td>{t.open_price}</td><td>{t.close_price}</td>
+                  <td className="font-semibold">{pairName(t.symbol)}</td><td>{t.side === 1 ? "Buy" : "Sell"}</td><td>{t.lots}</td><td className={`text-right font-semibold ${color(t.profit)}`}>{signed(t.profit)}</td><td>{t.open_price}</td><td>{t.close_price}</td>
                   <td className="text-muted">{when(t.closed_at)}</td><td className="text-muted">{t.why}</td>
                 </tr>
               ))}
