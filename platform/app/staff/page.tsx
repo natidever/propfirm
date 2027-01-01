@@ -39,6 +39,7 @@ export default async function StaffPage() {
     rows<Code>(db.from("code_list").select("*").order("stopped").order("created_at", { ascending: false })),
   ]);
   const by = (status: Account["status"]) => open.filter((a) => a.status === status);
+  const fees = by("passed").filter((a) => a.activation_tx && !a.activation_paid);
   const unchecked = open.filter((a) => !a.identity_ok && (a.status === "passed" || (a.status === "active" && a.funded)));
   const names = Object.fromEntries(open.map((a) => [a.trader, a.full_name]));
   return (
@@ -46,12 +47,24 @@ export default async function StaffPage() {
       <h1 className="text-[1.75rem] font-semibold tracking-[-0.025em]">Staff</h1>
       <Section title={`Payments to check (${by("payment").length})`}>
         {by("payment").map((a) => (
-          <Row key={a.id} a={a} facts={[["Should have paid", usd(a.price)], ["Transaction", a.tx], ["Type", a.retry_of ? "Discounted retry" : "New"]]}>
+          <Row key={a.id} a={a} facts={[["Should have paid", usd(a.price)], ["Transaction", a.tx], ["Type", a.retry_of ? "Discounted retry" : a.activation !== null ? "Pay After Pass, entry fee" : "New"]]}>
             <ActionForm fn="staff_start" args={{ p_account: a.id }} label="Payment received, start account" />
           </Row>
         ))}
         {!by("payment").length && <Empty>No payments are waiting.</Empty>}
       </Section>
+      {fees.length > 0 && (
+        <Section title={`Activation fees to check (${fees.length})`}>
+          {fees.map((a) => (
+            <Row key={a.id} a={a} facts={[["Should have paid", usd(a.activation!)], ["Transaction", a.activation_tx]]}>
+              <div className="flex flex-wrap gap-3">
+                <ActionForm fn="staff_activation" args={{ p_account: a.id, p_ok: "true" }} label="Fee received" />
+                <ActionForm fn="staff_activation" args={{ p_account: a.id, p_ok: "false" }} label="Not found, ask again" tone="outline" />
+              </div>
+            </Row>
+          ))}
+        </Section>
+      )}
       <Section title={`Identity to check (${unchecked.length})`}>
         {unchecked.map((a) => (
           <Row key={a.id} a={a} facts={[["Why", a.status === "passed" ? "Passed, waiting for a funded account" : "Instant account, needed before the first payout"]]}>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { codeOf, nameOf, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
+import { codeOf, nameOf, Passed, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
 import { Results } from "@/components/Results";
 import { EventList, Gauge, roomColor, Section, Shell } from "@/components/ui";
 import { getOffer, getTrades, requireMe, rows, type Account, type Event } from "@/lib/data";
@@ -38,7 +38,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         </div>
         {a.reason && <p className="rounded-[12px] bg-danger-soft px-4 py-3 text-[0.92rem] text-danger">{a.reason}</p>}
         {a.status === "payment" && <p className="rounded-[12px] bg-caution-soft px-4 py-3 text-[0.92rem] text-caution">We are checking the payment. The account opens after that.</p>}
-        {a.status === "passed" && <p className="rounded-[12px] bg-caution-soft px-4 py-3 text-[0.92rem] text-caution">We need to check your identity before funding. Our team will email you.</p>}
+        {a.status === "passed" && <Passed a={a} demoPay={settings.demo_pay} payTo={settings.pay_to} mine={mine} />}
         {mine && a.retry_price !== null && <Retry a={a} demoPay={settings.demo_pay} />}
         {facts.length > 0 && (
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line lg:flex">

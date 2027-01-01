@@ -6,9 +6,10 @@ import { usd } from "@/lib/format";
 
 /** Sign in, join and password pages. `next` is where the person was going: if they chose an account, it stays in view. */
 export async function AuthShell({ title, next, children }: { title: string; next?: string; children: ReactNode }) {
-  const { settings, plans, offers } = await getOffer();
+  const { settings, plans, offers, later } = await getOffer();
   const want = new URLSearchParams(next?.split("?")[1]?.split("#")[0]);
   const offer = offers.find((o) => o.plan === want.get("plan") && o.size === Number(want.get("size"))), plan = plans.find((p) => p.plan === offer?.plan);
+  const after = want.get("pay") === "later" && plan?.pay_later ? later.find((l) => l.size === offer?.size) : undefined;
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col px-5 py-6 sm:px-10 sm:py-8">
@@ -17,7 +18,7 @@ export async function AuthShell({ title, next, children }: { title: string; next
           <h1 className="text-[1.9rem] leading-tight font-semibold tracking-[-0.03em]">{title}</h1>
           {offer && plan && (
             <p className="flex items-baseline justify-between gap-4 rounded-[12px] bg-tint px-4 py-3 text-[0.92rem]">
-              <span>{usd(offer.size)} account, {plan.name.toLowerCase()}</span><b className="text-[1.15rem] font-semibold">{usd(offer.price)}</b>
+              <span>{usd(offer.size)} account, {plan.name.toLowerCase()}{after && `. Then ${usd(after.activation)} after you pass`}</span><b className="text-[1.15rem] font-semibold">{usd(after?.entry ?? offer.price)}</b>
             </p>
           )}
           {children}

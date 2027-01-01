@@ -4,15 +4,15 @@ import { useState } from "react";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { ChallengePicker } from "@/components/ChallengePicker";
 import { CodeField } from "@/components/CodeField";
-import type { Offer, Plan, Settings } from "@/lib/data";
+import type { Later, Offer, Plan, Settings } from "@/lib/data";
 
-export function BuyForm({ settings, plans, offers, first }: { settings: Settings; plans: Plan[]; offers: Offer[]; first: { plan?: string; size?: number } }) {
-  const [off, setOff] = useState(0);
+export function BuyForm({ settings, plans, offers, later, first }: { settings: Settings; plans: Plan[]; offers: Offer[]; later: Later[]; first: { plan?: string; size?: number; later?: boolean } }) {
+  const [off, setOff] = useState(0), [after, setAfter] = useState(!!first.later && !!plans.find((p) => p.plan === first.plan)?.pay_later);
   const pay = "btn btn-lg w-full bg-white text-navy hover:bg-blue-soft";
   return (
     <ActionForm fn="buy" className="buy space-y-4">
-      <ChallengePicker plans={plans} offers={offers} settings={settings} first={first} off={off}>
-        <CodeField onDiscount={setOff} />
+      <ChallengePicker plans={plans} offers={offers} settings={settings} later={later} first={first} off={off} onLater={(v) => { setAfter(v); if (v) setOff(0); }}>
+        {!after && <CodeField onDiscount={setOff} />}
         {settings.demo_pay ? (
           <>
             <Submit className={pay}>Pay (demo)</Submit>

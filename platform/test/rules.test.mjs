@@ -109,8 +109,8 @@ test("identity check before funding, then payout with the 3% buffer, refusal and
 
   const ask = (who = w.sam) => w.call(who, "request_payout", { p_account: id, p_wallet: "my-wallet-address" });
   await assert.rejects(ask(w.eve), /not found/);
-  await tradeDays(id, 3, 2000);
-  await assert.rejects(ask(), /Trade on 4 days/);
+  await tradeDays(id, 4, 1500);
+  await assert.rejects(ask(), /Trade on 5 days/);
   await tradeDays(id, 1, 1000);
   await assert.rejects(ask(), /from/);
   await w.age(id, 11);
@@ -141,7 +141,7 @@ test("identity check before funding, then payout with the 3% buffer, refusal and
 
 test("a small profit is not paid", async () => {
   const id = await w.open("instant");
-  await tradeDays(id, 4, 800); await w.age(id, 10);
+  await tradeDays(id, 5, 640); await w.age(id, 10);
   await assert.rejects(w.call(w.sam, "request_payout", { p_account: id, p_wallet: "my-wallet-address" }), /smallest payout is \$200. Yours would be \$160/);
 });
 

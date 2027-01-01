@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { codeOf, nameOf, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
+import { codeOf, nameOf, Passed, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
 import { Card, Empty, Facts, Gauge, roomColor, Section, Shell } from "@/components/ui";
 import { getOffer, requireMe, rows, type Account, type Payout } from "@/lib/data";
 import { usd } from "@/lib/format";
@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "My accounts" };
 
-function AccountCard({ a, demoPay }: { a: Account; demoPay: boolean }) {
+function AccountCard({ a, demoPay, payTo }: { a: Account; demoPay: boolean; payTo: string }) {
   const active = a.status === "active", room = active ? a.equity! - a.fail_at! : 0, most = (a.size * a.rules.daily) / 100;
   return (
     <Card>
@@ -20,7 +20,7 @@ function AccountCard({ a, demoPay }: { a: Account; demoPay: boolean }) {
         <StatusBadge a={a} />
       </div>
       {a.reason && <p className="text-[0.9rem] text-muted">{a.reason}</p>}
-      {a.status === "passed" && <p className="text-[0.9rem] text-caution">We need to check your identity before funding. Our team will email you.</p>}
+      {a.status === "passed" && <Passed a={a} demoPay={demoPay} payTo={payTo} />}
       <div className="flex flex-wrap items-end justify-between gap-4">
         {a.phase > 0 && <Facts items={[["Starting balance", usd(a.size)], ["Equity", usd(a.equity!)], ["Balance", usd(a.balance!)]]} />}
         <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
@@ -81,10 +81,10 @@ export default async function Dashboard() {
       {!accounts.length && <FirstVisit price={usd(Math.min(...offers.map((o) => o.price)))} />}
       {accounts.length > 0 && (
         <Section title="My accounts">
-          {open.length ? open.map((a) => <AccountCard key={a.id} a={a} demoPay={settings.demo_pay} />) : <Empty>You have no open accounts. <Link href="/challenge" className="font-semibold text-blue hover:text-blue-hover">Start a new challenge</Link></Empty>}
+          {open.length ? open.map((a) => <AccountCard key={a.id} a={a} demoPay={settings.demo_pay} payTo={settings.pay_to} />) : <Empty>You have no open accounts. <Link href="/challenge" className="font-semibold text-blue hover:text-blue-hover">Start a new challenge</Link></Empty>}
         </Section>
       )}
-      {done.length > 0 && <Section title="Finished accounts">{done.map((a) => <AccountCard key={a.id} a={a} demoPay={settings.demo_pay} />)}</Section>}
+      {done.length > 0 && <Section title="Finished accounts">{done.map((a) => <AccountCard key={a.id} a={a} demoPay={settings.demo_pay} payTo={settings.pay_to} />)}</Section>}
     </Shell>
   );
 }

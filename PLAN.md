@@ -78,14 +78,15 @@ Market hours: Sunday 22:00 to Friday 22:00 UTC (to confirm). Fake prices can ign
 | Overall loss, funded one-step and instant | 8% below the highest equity, and stops rising at the starting balance |
 | Targets | One step 8%. Two steps 5%, 8%. Three steps 5%, 8%, 5% |
 | Time | No limit (the client removed the 30 days on 1 January 2027), at least 3 trading days per step |
-| First payout | 14 days, 4 trading days with $1,000 profit in total per $100,000 (assumed) |
+| First payout | 14 days and 5 trading days (the client chose 5 on 1 January 2027). His 1% minimum profit is always met, because nothing is paid below the 3% buffer |
 | Buffer | The first 3% of profit is never paid out |
 | Payouts | 80% to the trader, every 14 days, $200 minimum, paid within 3 working days |
 | Growth | 15% each time, after 10% profit over 3 months and 2 payouts |
 | Retry | 15% off after a failed challenge. Half price once after a failed funded account |
 | Identity | Before funding. Instant accounts: before the first payout |
 | Sizes | $5k, $10k, $20k, $25k, $50k, $100k, $200k |
-| Pay after pass | $5 to start, activation fee after passing |
+| Pay after pass | $5 to start, activation fee after passing. One step and two steps |
+| Most per trader | $500,000 in open accounts together |
 
 Prices per challenge type are in his round 2 answers (database table `questionnaire_responses`).
 
@@ -126,5 +127,3 @@ Prices per challenge type are in his round 2 answers (database table `questionna
 - Pairs: EUR/USD, GBP/USD, USD/JPY, USD/CHF, AUD/USD, USD/CAD, NZD/USD, EUR/GBP
 - Leverage 1:100, no commission, no overnight fee
 - Instant accounts keep the round 1 prices, with no $20,000 size
-- Three-step has no pay-after-pass option
-- The most one trader can hold is $500,000

@@ -8,7 +8,7 @@ import { usd } from "@/lib/format";
 import desk from "./desk.png";
 
 export default async function Home() {
-  const [me, { settings: s, plans, offers }] = await Promise.all([getMe(), getOffer()]);
+  const [me, { settings: s, plans, offers, later }] = await Promise.all([getMe(), getOffer()]);
   const cheapest = offers.reduce((a, b) => (b.price < a.price ? b : a)), largest = Math.max(...offers.map((o) => o.size));
   const shown = plans.find((p) => p.targets.length === 1) ?? plans.find((p) => p.targets.length)!;
   return (
@@ -26,7 +26,7 @@ export default async function Home() {
           <div className="mx-auto max-w-[1176px]">
             <h2 className={`${H2} text-center`}>Choose your account</h2>
             <p className="mx-auto mt-4 mb-12 max-w-[52ch] text-center text-[1.05rem] text-balance text-muted">See the price, the target and the exact point where the account fails before you pay.</p>
-            <ChallengePicker plans={plans} offers={offers} settings={s} first={{ plan: cheapest.plan, size: cheapest.size }} link={{ signedIn: !!me, label: me ? "Buy this account" : "Sign in to buy" }} />
+            <ChallengePicker plans={plans} offers={offers} later={later} settings={s} first={{ plan: cheapest.plan, size: cheapest.size }} link={{ signedIn: !!me, label: me ? "Buy this account" : "Sign in to buy" }} />
             <p className="mt-8 text-center text-muted">Before you pay, read <Link href="/rules" className="font-semibold text-blue hover:text-blue-hover">all the rules</Link>.</p>
           </div>
         </section>

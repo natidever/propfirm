@@ -6,17 +6,19 @@ import { createClient } from "./supabase/server";
 
 export type Settings = {
   pay_to: string; demo_pay: boolean; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
-  first_payout_days: number; first_payout_traded: number; payout_days: number; min_payout: number; retry_discount: number; replace_discount: number;
+  first_payout_days: number; first_payout_traded: number; payout_days: number; min_payout: number; retry_discount: number; replace_discount: number; max_total: number;
 };
-export type Plan = { plan: string; name: string; targets: number[]; trails: boolean };
+export type Plan = { plan: string; name: string; targets: number[]; trails: boolean; pay_later: boolean };
 export type Offer = { plan: string; size: number; price: number };
+/** Pay After Pass: `entry` to start, `activation` after passing. */
+export type Later = { size: number; entry: number; activation: number };
 export type Trader = { id: string; email: string; full_name: string; country: string | null; identity_ok: boolean; is_staff: boolean };
 export type Account = {
   id: string; trader: string; plan_name: string; size: number; price: number; tx: string | null; retry_of: string | null;
   rules: Settings & Plan; status: "payment" | "refused" | "active" | "passed" | "failed" | "ended";
   phase: number; funded: boolean; balance: number | null; equity: number | null; peak: number | null; day_start: number | null; day: string | null; traded_days: number;
   started_at: string | null; reason: string | null; fail_at: number | null; target: number | null;
-  retry_price: number | null; email: string; full_name: string; country: string | null; identity_ok: boolean;
+  retry_price: number | null; activation: number | null; activation_tx: string | null; activation_paid: boolean; email: string; full_name: string; country: string | null; identity_ok: boolean;
 };
 export type Payout = {
   id: string; account: string; size: number; profit: number; amount: number; wallet: string; status: "requested" | "paid" | "refused"; tx: string | null;
@@ -34,12 +36,13 @@ export async function rows<T>(query: PromiseLike<{ data: unknown; error: { messa
 
 export async function getOffer() {
   const db = await createClient();
-  const [[settings], plans, offers] = await Promise.all([
+  const [[settings], plans, offers, later] = await Promise.all([
     rows<Settings>(db.from("settings").select("*")),
     rows<Plan>(db.from("plans").select("*").order("plan")),
     rows<Offer>(db.from("offers").select("*").order("size")),
+    rows<Later>(db.from("later_offers").select("*").order("size")),
   ]);
-  return { settings, plans, offers };
+  return { settings, plans, offers, later };
 }
 
 /** Every closed trade on these accounts, newest first. The database sends at most 1,000 rows at a time. */

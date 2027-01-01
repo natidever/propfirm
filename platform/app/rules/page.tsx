@@ -24,6 +24,7 @@ export default async function RulesPage() {
     ["Holding trades", "You can hold trades overnight and over the weekend."],
     ["News", "Trading around major news is allowed in the challenge, but not on a funded account."],
     ["Not allowed", "Trading robots, and copying another person’s trades. You can copy between your own accounts."],
+    ["Account limit", `Your open accounts can be ${usd(s.max_total)} together at most.`],
     ["Payouts", `For funded accounts only. The first ${s.buffer}% of profit stays in the account, and you get ${s.share}% of the rest. Close your open trades first. The smallest payout is ${usd(s.min_payout)}.`],
     ["Payout timing", `The first after ${s.first_payout_days} days and ${s.first_payout_traded} trading days, then every ${s.payout_days} days.`],
     ["Identity", "We check your identity before a funded account opens. With an instant account, before your first payout."],
@@ -33,6 +34,7 @@ export default async function RulesPage() {
     ["Do I trade real money?", "No. Every account, funded ones included, is a practice account with virtual money. The rewards paid to funded traders are real and are sent in crypto."],
     ["What happens if I break a loss limit?", `All your trades are closed and the account ends. You can try the challenge again for ${s.retry_discount}% less.`],
     ["How much of the profit do I keep?", `The first ${s.buffer}% of profit stays in the account as a safety cushion. You keep ${s.share}% of everything above it.`],
+    ["What is Pay After Pass?", `You start with a small entry fee and pay the activation fee only after you pass. If you fail, you pay nothing more. A new try needs a new entry fee. It is offered for ${new Intl.ListFormat("en-GB").format(plans.filter((p) => p.pay_later).map((p) => p.name.toLowerCase()))}.`],
     ["Do I need to install anything?", `No. You trade in your browser, on a computer or a phone, with the same ${FIRM} login.`],
     ["When do you check my identity?", "After you pass the challenge and before your funded account opens. With an instant account, before your first payout."],
   ];

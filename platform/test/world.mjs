@@ -5,7 +5,7 @@ export async function createWorld() {
   const { db, as, join } = await createDb();
   const [staff, sam, eve] = [await join("staff@x.test"), await join("sam@x.test"), await join("eve@x.test")];
   await db.query("update traders set is_staff = true where id = $1", [staff]);
-  await db.exec("update settings set pay_to = 'test wallet'");
+  await db.exec("update settings set pay_to = 'test wallet', max_total = 1e9");
   let n = 0;
   const one = async (sql, params) => (await db.query(sql, params)).rows[0];
   const numbers = (row) => row && Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v]));

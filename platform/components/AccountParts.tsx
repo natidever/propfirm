@@ -27,3 +27,20 @@ export function Retry({ a, demoPay }: { a: Account; demoPay: boolean }) {
     </ActionForm>
   );
 }
+
+/** What a passed account still waits for. */
+export function Passed({ a, demoPay, payTo, mine = true }: { a: Account; demoPay: boolean; payTo: string; mine?: boolean }) {
+  const due = a.activation !== null && !a.activation_paid;
+  return (
+    <div className="space-y-4 rounded-[12px] bg-caution-soft px-4 py-4 text-[0.92rem]">
+      {due && a.activation_tx && <p>We are checking your activation payment of {usd(a.activation!)}.</p>}
+      {due && !a.activation_tx && mine && (
+        <ActionForm fn="pay_activation" args={{ p_account: a.id }} label={demoPay ? `Pay ${usd(a.activation!)} (demo)` : "Submit payment"}>
+          <p className="w-full">You passed. Pay the activation fee of <b className="font-semibold">{usd(a.activation!)}</b> to get your funded account. {demoPay ? "No money is taken." : <>Send it in crypto to <span className="font-mono text-[0.85rem] break-all">{payTo}</span></>}</p>
+          {!demoPay && <Field label="Transaction ID of your payment" name="p_tx" minLength={10} />}
+        </ActionForm>
+      )}
+      {!a.identity_ok && <p>We need to check your identity before funding. Our team will email you.</p>}
+    </div>
+  );
+}
