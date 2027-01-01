@@ -4,8 +4,8 @@ import type { Event, Trader } from "@/lib/data";
 import { when } from "@/lib/format";
 import { NavLink } from "./NavLink";
 
-/** The firm's name, from the client. */
-export const FIRM = "Trade";
+/** The firm's name. */
+export const FIRM = "TradeOriix";
 
 export const Logo = () => (
   <Link href="/" className="flex w-fit items-center gap-2.5 text-[1.2rem] font-bold tracking-[-0.03em] text-text">
@@ -20,7 +20,7 @@ export function Shell({ me, children }: { me: Trader; children: ReactNode }) {
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[248px_minmax(0,1fr)]">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-3 border-b border-line bg-raised px-4 py-3 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:border-r lg:border-b-0 lg:p-5">
         <div className="mr-auto lg:mr-0 lg:mb-5"><Logo /></div>
-        <Link href="/dashboard#buy" className="btn btn-primary max-lg:h-9 max-lg:px-3 lg:mb-3">New challenge</Link>
+        <Link href="/challenge" className="btn btn-primary max-lg:h-9 max-lg:px-3 lg:mb-3">New challenge</Link>
         <nav aria-label="Main" className="-mx-1 flex w-full gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:px-0">
           <NavLink href="/dashboard" icon="accounts">My accounts</NavLink>
           <NavLink href="/dashboard#payouts" icon="payouts">Payouts</NavLink>
@@ -36,19 +36,6 @@ export function Shell({ me, children }: { me: Trader; children: ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-[1080px] space-y-12 px-4 py-8 sm:px-8 lg:py-10">{children}</main>
     </div>
-  );
-}
-
-/** Sign in, join and password pages. */
-export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
-      <div className="w-full max-w-[420px] space-y-6 rounded-[20px] border border-line bg-raised p-6 sm:p-9">
-        <Logo />
-        <h1 className="text-[1.6rem] font-semibold tracking-[-0.025em]">{title}</h1>
-        {children}
-      </div>
-    </main>
   );
 }
 

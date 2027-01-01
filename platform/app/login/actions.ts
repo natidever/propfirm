@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 export type LoginState = { error?: string; sent?: string } | null;
 export type Mode = "signin" | "signup" | "reset";
 
-// Only ever back to the dashboard, so a link cannot send people to another site.
-const after = (form: FormData) => { const next = String(form.get("next") ?? ""); return /^\/dashboard\?[\w&=.-]*(#buy)?$/.test(next) ? next : "/dashboard"; };
+// Only ever to our own challenge page, so a link cannot send people to another site.
+const after = (form: FormData) => { const next = String(form.get("next") ?? ""); return /^\/challenge\?[\w&=.-]*$/.test(next) ? next : "/dashboard"; };
 
 export async function submit(mode: Mode, _prev: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get("email") ?? "").trim();
@@ -29,7 +29,7 @@ export async function submit(mode: Mode, _prev: LoginState, form: FormData): Pro
     if (!form.get("agree")) return { error: "Confirm your age and location." };
     const { data, error } = await auth.signUp({ email, password, options: { data: { full_name, country }, emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(after(form))}` } });
     if (error) return { error: error.code === "weak_password" || error.code === "over_email_send_rate_limit" ? error.message : "We could not create that account. Check your details, or sign in if you already have one." };
-    if (!data.session) return { sent: "Check your email and open the link to finish joining." };
+    if (!data.session) return { sent: "Check your email and open the link to finish joining. If it is not there, look in your spam folder." };
   } else if ((await auth.signInWithPassword({ email, password })).error) {
     return { error: "That email and password do not match, or the email is not confirmed yet." };
   }

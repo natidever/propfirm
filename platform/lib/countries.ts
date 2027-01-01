@@ -5,6 +5,7 @@ const CODES =
 const names = new Intl.DisplayNames("en", { type: "region" });
 
 export const countryName = (code: string) => names.of(code) ?? code;
+export const NOT_SERVED = BLOCKED.map(countryName).sort();
 export const COUNTRIES = CODES.filter((c) => !BLOCKED.includes(c))
   .map((code) => ({ code, name: countryName(code) }))
   .sort((a, b) => a.name.localeCompare(b.name));

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/app/login/LoginForm";
-import { AuthShell } from "@/components/ui";
+import { AuthShell } from "@/components/AuthShell";
 import { requireMe } from "@/lib/data";
 
 export const metadata: Metadata = { title: "New password" };
