@@ -46,6 +46,9 @@ export async function startFake(port) {
       const [{ v }] = await as(me.sub, `select coalesce(json_agg(x), '[]') v from (select t.*${account} from public.${name(path.slice(9))} t where ${where}${order} limit ${limit} offset ${Number(url.searchParams.get("offset")) || 0}) x`);
       return [200, v];
     }
+    const file = path.match(/^\/storage\/v1\/object\/(sign\/)?identity\/(.+)$/);
+    if (file?.[1]) return (await as(me.sub, "select 1 from storage.objects where name = $1", [file[2]])).length ? [200, { signedURL: `/object/file/${file[2]}` }] : [400, { message: "not found" }];
+    if (file) { await as(me.sub, "insert into storage.objects values ('identity', $1)", [file[2]]); return [200, { Key: file[2], Id: file[2] }]; }
     return [404, { message: path }];
   };
 
@@ -54,7 +57,7 @@ export async function startFake(port) {
     if (req.method === "OPTIONS") return res.writeHead(204, cors).end();
     let raw = "";
     for await (const chunk of req) raw += chunk;
-    const [status, json] = await handle(req, raw ? JSON.parse(raw) : {}).catch((e) => [400, { code: e.code ?? "XX000", message: e.message, msg: e.message }]);
+    const [status, json] = await handle(req, raw && req.headers["content-type"]?.includes("json") ? JSON.parse(raw) : {}).catch((e) => [400, { code: e.code ?? "XX000", message: e.message, msg: e.message }]);
     res.writeHead(status, { "content-type": "application/json", ...cors }).end(json === undefined ? undefined : JSON.stringify(json));
   });
   await new Promise((done) => server.listen(port, "127.0.0.1", done));

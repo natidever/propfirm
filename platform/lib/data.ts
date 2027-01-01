@@ -14,7 +14,10 @@ export type Plan = { plan: string; name: string; targets: number[]; trails: bool
 export type Offer = { plan: string; size: number; price: number };
 /** Pay After Pass: `entry` to start, `activation` after passing. */
 export type Later = { size: number; entry: number; activation: number };
-export type Trader = { id: string; email: string; full_name: string; country: string | null; identity_ok: boolean; is_staff: boolean; invite_code: string };
+export type Trader = { id: string; email: string; full_name: string; country: string | null; identity_ok: boolean; is_staff: boolean; invite_code: string;
+  /** Storage paths of the documents. `identity_sent` is set while staff still have to look. */
+  identity_files: { front: string; back?: string; selfie: string } | null; identity_sent: string | null; identity_reason: string | null };
+export type Message = { id: number; trader: string | null; email: string; body: string; at: string };
 export type Account = {
   id: string; trader: string; plan_name: string; size: number; price: number; tx: string | null; retry_of: string | null;
   rules: Settings & Plan; status: "payment" | "refused" | "active" | "passed" | "failed" | "ended";

@@ -37,6 +37,16 @@ export async function submit(mode: Mode, _prev: LoginState, form: FormData): Pro
   redirect(after(form));
 }
 
+/** Asks for the current password, so an unlocked computer is not enough to take over an account. */
+export async function changePassword(_prev: LoginState, form: FormData): Promise<LoginState> {
+  const { auth } = await createClient();
+  const email = (await auth.getUser()).data.user?.email;
+  if (!email) redirect("/login");
+  if ((await auth.signInWithPassword({ email, password: String(form.get("current") ?? "") })).error) return { error: "Your current password is not right." };
+  const { error } = await auth.updateUser({ password: String(form.get("password") ?? "") });
+  return error ? { error: error.message } : { sent: "Your password is changed." };
+}
+
 export async function setPassword(_prev: LoginState, form: FormData): Promise<LoginState> {
   const { error } = await (await createClient()).auth.updateUser({ password: String(form.get("password") ?? "") });
   if (error) return { error: error.message };

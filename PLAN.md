@@ -90,6 +90,9 @@ Market hours: Sunday 22:00 to Friday 22:00 UTC (to confirm). Fake prices can ign
 | News | Funded accounts: no opening or closing from 5 minutes before to 5 minutes after big news on either currency (the client chose 5). Staff see these trades on the payout and refuse it |
 | Payments | USDT on Tron and on BNB Chain. Staff check each payment by hand |
 | Changing prices and rules | Staff can, on the Staff pages. Accounts keep the rules they were bought with. Wallets and the demo switches can only be changed in the database, so a stolen staff password cannot move customers' money |
+| Refunds | None after paying (the client chose this on 1 January 2027) |
+| Legal pages | A draft in `platform/lib/legal.ts`, with a draft note on each page. Before launch: company facts, how long data is kept, a lawyer's approval, then `DRAFT = false` |
+| Identity documents | In the private storage bucket `identity`. The trader adds them in Settings; only staff can open them, through links that work for one minute |
 | CFDs | Gold, silver (1:20), US and UK oil, US30, US500, NAS100, UK100, JP225 (1:10), the client's choice. Built, but off (`settings.cfds`) until their live prices are compared with another source |
 | Most per trader | $500,000 in open accounts together |
 

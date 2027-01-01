@@ -10,8 +10,8 @@ export function Submit({ className, children }: { className: string; children: R
 }
 
 /** A form that calls one database function and shows its answer. Without a label, put a Submit among the children. */
-export function ActionForm({ fn, args, label, tone = "primary", className = "", children }: {
-  fn: Fn; args?: Record<string, string>; label?: string; tone?: "primary" | "outline" | "danger"; className?: string; children?: ReactNode;
+export function ActionForm({ fn, args, label, tone = "primary", className = "", done = "Saved.", children }: {
+  fn: Fn; args?: Record<string, string>; label?: string; tone?: "primary" | "outline" | "danger"; className?: string; done?: string; children?: ReactNode;
 }) {
   const [state, action] = useActionState<Result, FormData>(call.bind(null, fn), null);
   return (
@@ -19,7 +19,7 @@ export function ActionForm({ fn, args, label, tone = "primary", className = "", 
       {Object.entries(args ?? {}).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       {children}
       {label && <Submit className={`btn btn-${tone}`}>{label}</Submit>}
-      <p role="status" className={`w-full text-[0.85rem] empty:hidden ${state?.error ? "text-danger" : "text-ok"}`}>{state?.error ?? (state?.done ? "Saved." : "")}</p>
+      <p role="status" className={`w-full text-[0.85rem] empty:hidden ${state?.error ? "text-danger" : "text-ok"}`}>{state?.error ?? (state?.done ? done : "")}</p>
     </form>
   );
 }

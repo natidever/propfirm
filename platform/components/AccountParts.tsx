@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm";
 import { Wallets } from "@/components/Wallets";
 import { Badge, Field, Gauge, Section, type Tone } from "@/components/ui";
@@ -42,7 +43,7 @@ export function Passed({ a, settings, mine = true }: { a: Account; settings: Set
           {!demoPay && <><div className="w-full"><Wallets settings={settings} className="bg-ground" /></div><Field label="Transaction ID of your payment" name="p_tx" {...TX_FORMAT} /></>}
         </ActionForm>
       )}
-      {!a.identity_ok && <p>We need to check your identity before funding. Our team will email you.</p>}
+      {!a.identity_ok && <p>{mine ? <>We need to check your identity before funding. <Link href="/settings#identity" className="font-semibold underline underline-offset-2">Send your documents</Link>, or see where we are with them.</> : "Waiting for the identity check."}</p>}
     </div>
   );
 }

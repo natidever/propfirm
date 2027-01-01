@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { FIRM, Logo } from "@/components/ui";
 import { getMe } from "@/lib/data";
+import { LEGAL_PAGES } from "@/lib/legal";
 
-const LINKS = [["/#challenges", "Challenges"], ["/#platform", "Platform"], ["/rules", "Rules"], ["/rules#faq", "FAQ"], ["/affiliates", "Affiliates"]];
+const LINKS = [["/#challenges", "Challenges"], ["/#platform", "Platform"], ["/rules", "Rules"], ["/rules#faq", "FAQ"], ["/affiliates", "Affiliates"], ["/contact", "Contact"]];
 export const H2 = "text-[clamp(2.1rem,4.2vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance";
 
 /** The menu and footer around every public page. */
@@ -26,6 +27,7 @@ export async function PublicPage({ children }: { children: ReactNode }) {
             <b className="mr-auto font-semibold max-sm:w-full">{FIRM}</b>
             {LINKS.map(([to, name]) => <Link key={to} href={to} className="text-white/90 hover:text-white hover:underline">{name}</Link>)}
           </div>
+          <div className="mt-4 flex flex-wrap gap-x-7 gap-y-3 text-[0.88rem] sm:justify-end">{LEGAL_PAGES.map(([id, name]) => <Link key={id} href={`/legal/${id}`} className="text-white/85 hover:text-white hover:underline">{name}</Link>)}</div>
           <p className="mt-6 max-w-[90ch] text-[0.85rem] leading-relaxed text-white/85">All accounts are simulated and use virtual money. {FIRM} does not take deposits for trading, place trades in a live market for you, or give investment advice. You may not pass, and the price of a challenge is not a deposit.</p>
         </div>
       </footer>

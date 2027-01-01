@@ -30,6 +30,7 @@ export function Shell({ me, children }: { me: Trader; children: ReactNode }) {
           <NavLink href="/offers" icon="offers">My offers</NavLink>
           <NavLink href="/invite" icon="invite">Invite friends</NavLink>
           <NavLink href="/rules" icon="rules">Rules and FAQ</NavLink>
+          <NavLink href="/settings" icon="settings">Settings</NavLink>
           {me.is_staff && <NavLink href="/staff" icon="staff">Staff</NavLink>}
           <form action="/auth/signout" method="post" className="shrink-0 lg:hidden"><button className="nav-link">Sign out</button></form>
         </nav>
