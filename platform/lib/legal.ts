@@ -3,8 +3,9 @@ import { NOT_SERVED } from "./countries";
 import { usd } from "./format";
 import { FIRM } from "@/components/ui";
 
-/** Facts only the client can give. While one is missing, the pages show it as missing. */
-const COMPANY = "[company name, to be added]", ADDRESS = "[registered address and country, to be added]", EMAIL = "[contact email, to be added]", LAW = "[country, to be added]";
+/** From the client, 1 January 2027. Check them against the trade licence before launch. */
+export const EMAIL = "tradesupport@oriix.net";
+const COMPANY = "Trade Oriix Ltd", ADDRESS = "registered in DMCC, Dubai, United Arab Emirates", LAW = "the United Arab Emirates";
 /** Turn off once a lawyer has approved the text. */
 export const DRAFT = true;
 
