@@ -12,7 +12,7 @@ Build the steps in order. Each step ends with its check passing.
 | Website | The existing Next.js app in `platform/` | Join, buying, payouts and staff pages are already built |
 | Trade engine | Functions inside the Supabase Postgres database | Money and rules change together or not at all, and a browser cannot fake a price |
 | Clock | Supabase Cron, one run each second | No extra server to host |
-| Prices for now | Made-up prices from a database function | Free. For demos and testing only |
+| Prices for now | BiQuote, read by the database once a second | Free and needs no key. No uptime promise, so for testing. Made-up prices remain for local demos |
 | Prices at launch | A small Node.js program that sends a provider's prices to the same function | Only the source changes, not the engine |
 
 The browser sends "buy 1 lot EUR/USD". It never sends a price or a profit. The database does all the calculations.
@@ -92,7 +92,7 @@ Prices per challenge type are in his round 2 answers (database table `questionna
 ## 5. New tables
 
 - `symbols`: pair, decimals, spread, latest bid and ask
-- `candles`: one-minute open, high, low, close. Longer candles are calculated from these
+- `candles`: open, high, low, close for each of the six chart periods. Four-hour candles start at 17:00 New York time, like the forex day
 - `positions`: account, pair, buy or sell, lots, open price, stop loss, take profit, close price, profit
 - `orders`: waiting limit and stop orders
 

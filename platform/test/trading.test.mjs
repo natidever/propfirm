@@ -175,7 +175,7 @@ test("candles: history joins up, longer periods add up, ticks update the last on
     assert.ok(b.length >= 288, `${m}: ${b.length}`);
     for (const [i, [t, o, h, l, c]] of b.entries()) {
       assert.ok(l <= Math.min(o, c) && h >= Math.max(o, c), "high and low hold the body");
-      if (i && i < b.length - 1) assert.equal(t - b[i - 1][0], m * 60000); // the last one is from now, and a slow test run leaves a gap before it
+      if (i && i < b.length - 1) assert.ok(Math.abs(t - b[i - 1][0] - m * 60000) <= (m === 240 ? 3600000 : 0)); // New York's clock change moves one four-hour candle; the last one is from now, and a slow test run leaves a gap before it
     }
   }
   const five = (await bars(5)).at(-3), ones = (await bars(1)).filter(([t]) => t >= five[0] && t < five[0] + 300000);
@@ -204,35 +204,101 @@ test("one broken account does not stop the others", async () => {
   assert.equal((await w.lastTrade(good)).why, "Stop loss");
 });
 
-test("live prices: good quotes are used, bad ones ignored, and a dead feed pauses trading", async () => {
-  // Stands in for the database's web request.
-  await w.db.exec(`create schema extensions; create table extensions.answer (body text);
+// Stands in for the database's web request: answers by the start of the address. No answer is a timeout.
+let web;
+async function serve(answers) {
+  web ??= w.db.exec(`create schema extensions; create table extensions.answer (url text, status int, body text);
     create function extensions.http_set_curlopt(text, text) returns boolean language plpgsql as $$ begin
-      if $1 <> 'CURLOPT_TIMEOUT_MS' then raise exception 'curl option % is not available', $1; end if; return true; end $$;
-    create function extensions.http_get(text) returns table (status int, content text) language plpgsql as $$ begin
-      if (select body from extensions.answer) is null then raise exception 'timeout'; end if;
-      return query select 200, body from extensions.answer; end $$;
-    insert into extensions.answer values (null)`);
-  const feed = (quotes) => w.db.query("update extensions.answer set body = $1", [quotes && JSON.stringify({ error: [], result: Object.fromEntries(Object.entries(quotes).map(([k, [b, a]]) => [k, { b: [String(b), "1", "1"], a: [String(a), "1", "1"] }])) })]);
-  const bid = async (s) => Number((await w.one("select bid from symbols where symbol = $1", [s])).bid);
+      if $1 not in ('CURLOPT_TIMEOUT_MS', 'CURLOPT_CONNECTTIMEOUT_MS') then raise exception 'curl option % is not available', $1; end if; return true; end $$;
+    create function extensions.http_get(p_url text) returns table (status int, content text) language plpgsql as $$ begin
+      return query select a.status, a.body from extensions.answer a where starts_with(p_url, a.url);
+      if not found then raise exception 'timeout: %', p_url; end if; end $$`);
+  await web;
+  await w.db.exec("delete from extensions.answer");
+  for (const [url, body, status = 200] of answers) await w.db.query("insert into extensions.answer values ($1, $2, $3)", [url, status, typeof body === "string" ? body : JSON.stringify(body)]);
+}
+const quote = (bid, ask, more = {}) => ({ bid, ask, stale: false, marketState: "open", lastQuoteAt: new Date().toISOString(), ...more });
+const LATEST = "https://biquote.io/api/latest?symbols=EURUSD&symbols=GBPUSD&symbols=USDJPY&symbols=USDCHF&symbols=AUDUSD&symbols=USDCAD&symbols=NZDUSD&symbols=EURGBP&symbols=EURCHF";
+
+test("live prices: good quotes are used, bad ones ignored, and a dead feed pauses trading", async () => {
+  const now = async () => Object.fromEntries((await w.db.query("select symbol, bid::float8, ask::float8, at > clock_timestamp() - interval '10 seconds' as live from symbols")).rows.map((r) => [r.symbol, r]));
+  const old = () => w.db.exec("update symbols set at = now() - interval '11 seconds'");
+  const tick = async (quotes, status) => { await serve(quotes ? [[LATEST, quotes, status]] : []); await w.db.exec("select tick()"); return now(); };
   const id = await w.open("2-step");
   await w.trade1(id);
   await w.db.exec("update settings set demo_prices = false");
   try {
-    await feed({ ZEURZUSD: [1.10199, 1.10201], ZGBPZUSD: [1.25, 1.3], USDCHF: [0.95, 0.95001] });
-    await w.db.exec("select tick()");
-    assert.equal(await bid("EURUSD"), 1.10195); // our 1.0 pip spread around 1.10200
-    assert.equal(await bid("GBPUSD"), 1.28); // gap far too wide
-    assert.ok(await bid("USDCHF") < 0.9); // 8% jump
+    const before = await now();
+    await old();
+    let p = await tick({
+      EURUSD: quote(1.10199, 1.10206), USDJPY: quote("150.1234", "150.1301"), GBPUSD: quote(1.25, 1.3), USDCHF: quote(0.95, 0.95001), AUDUSD: quote(before.AUDUSD.bid, before.AUDUSD.ask, { stale: true }),
+      USDCAD: quote(before.USDCAD.bid, before.USDCAD.ask, { marketState: "closed" }), NZDUSD: quote(before.NZDUSD.bid, before.NZDUSD.ask, { lastQuoteAt: new Date(Date.now() - 31000).toISOString() }), EURGBP: quote(0.8591, 0.859),
+    });
+    assert.deepEqual([p.EURUSD.bid, p.EURUSD.ask, p.USDJPY.bid, p.USDJPY.ask], [1.10199, 1.10206, 150.123, 150.13]); // BiQuote's own spread, our digits
+    // Too wide, an 8% jump, stale, closed, old, crossed and missing.
+    for (const s of ["GBPUSD", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "EURGBP", "EURCHF"]) assert.deepEqual([s, p[s].bid, p[s].live], [s, before[s].bid, false]);
     let s = await state(id);
-    assert.equal(s.positions[0].profit, 185);
-    assert.deepEqual([s.live, s.symbols.some((q) => q.symbol === "USDJPY")], [true, false]);
-    await feed(null);
-    await w.db.exec("update symbols set at = now() - interval '11 seconds'; select tick()");
+    assert.equal(s.positions[0].profit, 189);
+    assert.deepEqual([s.live, s.symbols.length], [true, 9]);
+    await assert.rejects(w.trade1(id, 1, 1, "GBPUSD"), /no live price/);
+
+    const good = Object.fromEntries(Object.keys(before).map((k) => [k, quote(p[k].bid, p[k].ask)]));
+    for (const change of [{ bid: 0 }, { bid: null }, { bid: -1, ask: -1 }, { bid: "NaN" }, { bid: "NaN", ask: "NaN" }, { stale: null }, { marketState: null }, { lastQuoteAt: null }]) {
+      await old();
+      const q = await tick({ ...good, EURUSD: { ...good.EURUSD, ...change } });
+      assert.deepEqual([q.EURUSD.live, q.EURUSD.bid, q.EURCHF.live], [false, 1.10199, true], JSON.stringify(change));
+    }
+    for (const [body, status] of [[null], [good, 500], ["<html>busy</html>"], ["[]"], ["{}"], [{ error: "limit" }]]) {
+      await old();
+      p = await tick(body, status);
+      assert.ok(Object.values(p).every((q) => !q.live), String(body));
+    }
     s = await state(id);
-    assert.deepEqual([s.live, await bid("EURUSD")], [false, 1.10195]);
+    assert.deepEqual([s.live, p.EURUSD.bid], [false, 1.10199]);
     await assert.rejects(w.trade1(id), /no live price/);
   } finally {
     await w.db.exec("update settings set demo_prices = true");
   }
+});
+
+test("candles start on the forex day: four hours from 17:00 New York, Sunday evening in Monday", async () => {
+  const start = async (at, tf) => (await w.one("select candle_start($1, $2) v", [at, tf])).v.toISOString().slice(0, 16);
+  for (const [at, tf, want] of [
+    ["2026-12-31T21:59:59Z", 240, "2026-12-31T18:00"], ["2026-12-31T22:00Z", 240, "2026-12-31T22:00"], ["2027-01-01T01:59Z", 240, "2026-12-31T22:00"], // winter
+    ["2026-07-01T20:59:59Z", 240, "2026-07-01T17:00"], ["2026-07-01T21:00Z", 240, "2026-07-01T21:00"], ["2026-07-02T03:00Z", 240, "2026-07-02T01:00"], // summer
+    ["2026-03-06T21:30Z", 240, "2026-03-06T18:00"], ["2026-03-08T21:30Z", 240, "2026-03-08T21:00"], // the weekend New York's clocks change
+    ["2026-12-27T22:30Z", 1440, "2026-12-28T00:00"], ["2026-12-28T23:59Z", 1440, "2026-12-28T00:00"], ["2026-12-31T14:37Z", 15, "2026-12-31T14:30"],
+  ]) assert.equal(await start(at, tf), want, `${at} ${tf}`);
+});
+
+test("history: replaces every old candle, adds up four-hour ones, and joins the live price", async () => {
+  const HOUR = 3600e3, STEP = { "1m": HOUR / 60, "5m": HOUR / 12, "15m": HOUR / 4, "1h": HOUR, "1d": 24 * HOUR };
+  const fake = (step, n) => { // newest first, as BiQuote sends them; each opens at 0.9 and is one point higher than the one before
+    const last = Math.floor(Date.now() / step) * step;
+    return Array.from({ length: n }, (_, i) => ({ openTime: new Date(last - i * step).toISOString(), open: 0.9, high: 0.91 + (n - i) / 1e5, low: 0.89, close: 0.905 }));
+  };
+  const hours = fake(HOUR, 169), pages = Object.entries(STEP).map(([k, step]) => [`https://biquote.io/api/NZDUSD/ohlc?interval=${k}&`, { bars: k === "1h" ? hours : fake(step, 169) }]);
+  await serve(pages);
+  await w.db.exec("select load_history('NZDUSD')");
+  const rows = async (tf) => (await w.db.query("select at, o::float8, h::float8, l::float8, c::float8 from candles where symbol = 'NZDUSD' and tf = $1 order by at", [tf])).rows;
+  for (const tf of [1, 5, 15, 60, 240, 1440]) for (const r of await rows(tf)) assert.deepEqual([r.o, r.l, r.c], [0.9, 0.89, 0.905], `${tf}: an old candle is left`);
+  assert.equal((await rows(60)).length, 169);
+  const four = await rows(240), days = await rows(1440);
+  assert.ok(four.length >= 41 && four[0].at >= new Date(hours.at(-1).openTime));
+  for (const [i, r] of four.entries()) {
+    const end = four[i + 1]?.at ?? Infinity;
+    assert.equal(r.h, Number(Math.max(...hours.filter((b) => new Date(b.openTime) >= r.at && new Date(b.openTime) < end).map((b) => b.high)).toFixed(5)));
+    assert.ok([1, 5, 9, 13, 17, 21].includes(Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(r.at))));
+  }
+  assert.ok(days.every((r) => r.at.getUTCDay() !== 0), "Sunday is part of Monday");
+
+  const count = async () => Number((await w.one("select count(*) n from candles where symbol = 'NZDUSD'")).n), n = await count();
+  await serve(pages.slice(0, 3)); // the one-hour page fails: nothing may change
+  await assert.rejects(w.db.exec("select load_history('NZDUSD')"), /timeout/);
+  assert.equal(await count(), n);
+  await w.price("NZDUSD", 0.95);
+  await w.fresh();
+  await w.db.exec("select save_candles()");
+  assert.ok(await count() <= n + 6);
+  assert.deepEqual([(await rows(240)).at(-1).c, (await rows(1440)).at(-1).c], [0.95, 0.95]);
 });

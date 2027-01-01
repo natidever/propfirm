@@ -133,7 +133,7 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
         </section>
         <aside className={`${PANEL} lg:row-span-2 lg:overflow-y-auto`}>
           {mine ? <OrderTicket key={quote.symbol} quote={quote} free={a.equity - a.margin} disabled={busy || !active || offline || !state.live} act={act} /> : <p className="p-4 text-[0.88rem] text-muted">You are viewing a trader’s account. Only the trader can trade on it.</p>}
-          {!demo && <p className="px-4 pb-4 text-center text-[0.75rem] text-faint">Live prices from Kraken. Small differences from other apps are normal.</p>}
+          {!demo && <p className="px-4 pb-4 text-center text-[0.75rem] text-faint">Live prices from BiQuote. Small differences from other apps are normal.</p>}
         </aside>
         <div className={`${PANEL} min-h-[220px] min-w-0 overflow-hidden lg:col-span-2 lg:min-h-0`}>
           <TradeTables id={id} state={state} busy={busy || !mine || !active} act={act} pick={pick} />
