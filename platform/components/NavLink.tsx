@@ -17,14 +17,15 @@ const ICONS = {
   staff: "M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3zM9 12l2 2 4-4",
 };
 
-export function NavLink({ href, icon, children }: { href: string; icon: keyof typeof ICONS; children: string }) {
-  const here = usePathname() === href;
+/** `exact` leaves it unmarked on the pages below it. */
+export function NavLink({ href, icon, exact, children }: { href: string; icon?: keyof typeof ICONS; exact?: boolean; children: string }) {
+  const path = usePathname(), here = path === href || (!exact && path.startsWith(`${href}/`));
   const link = useRef<HTMLAnchorElement>(null);
   // On a phone the menu scrolls sideways: bring the current page into view.
   useEffect(() => { if (here) link.current?.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" }); }, [here]);
   return (
     <Link ref={link} href={href} aria-current={here ? "page" : undefined} className="nav-link">
-      <svg viewBox="0 0 24 24" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[icon]} /></svg>
+      {icon && <svg viewBox="0 0 24 24" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[icon]} /></svg>}
       {children}
     </Link>
   );

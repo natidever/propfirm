@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ActionForm";
-import { Card, Empty, EventList, Facts, Field, Section, Shell } from "@/components/ui";
+import { Card, Empty, EventList, Facts, Field, Numbers, Section } from "@/components/ui";
 import { countryName } from "@/lib/countries";
-import { getNews, getOffer, requireMe, rows, type Account, type Code, type Event, type InvitePayout, type NewsTrade, type Payout } from "@/lib/data";
+import { getOffer, requireStaff, rows, type Account, type Event, type FirmNumbers, type InvitePayout, type NewsTrade, type Payout } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { networkOf, TX_FORMAT, txLink } from "@/lib/wallets";
@@ -36,26 +35,27 @@ function Row({ a, facts, children }: { a: Account; facts: [string, ReactNode][];
 }
 
 export default async function StaffPage() {
-  const me = await requireMe();
-  if (!me.is_staff) notFound();
+  await requireStaff();
   const [db, { settings }] = await Promise.all([createClient(), getOffer()]);
-  const [open, payouts, events, codes, invites, news, newsTrades] = await Promise.all([
+  const [[n], open, payouts, events, invites, newsTrades] = await Promise.all([
+    rows<FirmNumbers>(db.from("firm_numbers").select("*")),
     rows<Account>(db.from("account_list").select("*").in("status", ["payment", "passed", "active"]).order("created_at")),
     rows<Payout>(db.from("payout_list").select("*").eq("status", "requested").order("created_at")),
-    rows<Event>(db.from("events").select("*").order("id", { ascending: false }).limit(50)),
-    rows<Code>(db.from("code_list").select("*").order("stopped").order("created_at", { ascending: false })),
+    rows<Event & { traders: { full_name: string } }>(db.from("events").select("*, traders(full_name)").order("id", { ascending: false }).limit(50)),
     rows<InvitePayout>(db.from("invite_payout_list").select("*").eq("status", "requested").order("created_at")),
-    getNews(),
     rows<NewsTrade>(db.from("news_trades").select("*").order("at")),
   ]);
   const by = (status: Account["status"]) => open.filter((a) => a.status === status);
   const fees = by("passed").filter((a) => a.activation_tx && !a.activation_paid);
   const growing = open.filter((a) => a.grow_ready);
   const unchecked = open.filter((a) => !a.identity_ok && (a.status === "passed" || (a.status === "active" && a.funded)));
-  const names = Object.fromEntries(open.map((a) => [a.trader, a.full_name]));
+  const waiting = by("payment").length + fees.length + unchecked.length + payouts.length + invites.length + growing.length;
   return (
-    <Shell me={me}>
-      <h1 className="text-[1.75rem] font-semibold tracking-[-0.025em]">Staff</h1>
+    <>
+      <div className="space-y-3">
+        <Numbers items={[["Waiting for you", waiting], ["Sales, last 30 days", usd(n.sales_month)], ["Sales in total", usd(n.sales)], ["Paid to traders", usd(n.paid_out)], ["Trading now", n.trading], ["Of these, funded", n.funded]]} />
+        {n.demo_sales > 0 && <p className="text-[0.88rem] text-muted">{n.demo_sales === 1 ? "One demo payment is" : `${n.demo_sales} demo payments are`} not counted as sales.</p>}
+      </div>
       <Section title={`Payments to check (${by("payment").length})`}>
         {by("payment").map((a) => (
           <Row key={a.id} a={a} facts={[["Should have paid", usd(a.price)], ["Transaction", <Tx key="tx" id={a.tx} />], ["Type", a.retry_of ? "Discounted retry" : a.activation !== null ? "Pay After Pass, entry fee" : "New"]]}>
@@ -94,7 +94,7 @@ export default async function StaffPage() {
             <Link href={`/trade/${p.account}`} className="inline-block text-[0.9rem] font-semibold text-link hover:text-link-hover">Check this trader’s trades first</Link>
             {newsTrades.some((n) => n.account === p.account) ? (
               <div className="rounded-[12px] bg-danger-soft px-4 py-3 text-[0.9rem] text-danger">
-                <p className="font-semibold">Traded within {settings.news_minutes} minutes of big news. Your rule is to refuse the whole payout.</p>
+                <p className="font-semibold">Traded too close to big news. Your rule is to refuse the whole payout.</p>
                 <ul className="mt-2 space-y-1">{newsTrades.filter((n) => n.account === p.account).map((n) => <li key={`${n.ticket} ${n.did} ${n.news_at} ${n.title}`}>{n.did} {n.symbol} {when(n.at)}, trade {n.ticket}. {n.title} was {when(n.news_at)}.</li>)}</ul>
               </div>
             ) : <p className="text-[0.9rem] text-muted">No trades were found near listed news.</p>}
@@ -126,46 +126,9 @@ export default async function StaffPage() {
           ))}
         </Section>
       )}
-      <Section title={`Trading now (${by("active").length})`}>
-        {by("active").map((a) => (
-          <Row key={a.id} a={a} facts={[["Balance", usd(a.balance!)], ["Equity", usd(a.equity!)], ["Fails at", usd(a.fail_at!)], ["Target", a.target ? usd(a.target) : "None"], ["Trading days", a.traded_days]]}>
-            <Link href={`/trade/${a.id}`} className="btn btn-outline">See trades</Link>
-          </Row>
-        ))}
-        {!by("active").length && <Empty>No accounts are trading.</Empty>}
-      </Section>
-      <Section title="Big news">
-        <Card>
-          <p className="text-[0.92rem] text-muted">This week’s big news is added automatically. Add any that is missing. Times are UTC.</p>
-          <ActionForm fn="staff_news" label="Add news">
-            <Field label="Date and time, UTC" name="p_at" type="datetime-local" />
-            <Field label="Currency, like USD" name="p_currency" pattern="[A-Za-z]{3}" maxLength={3} autoComplete="off" />
-            <Field label="Name, like Interest rate decision" name="p_title" minLength={2} maxLength={120} autoComplete="off" />
-          </ActionForm>
-          {news.length > 0 && <ul className="divide-y divide-line text-[0.92rem]">{news.map((n) => <li key={n.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5"><span className="w-[190px] text-faint">{when(n.at)}</span><b className="w-10 font-semibold">{n.currency}</b><span className="mr-auto">{n.title}</span>{n.by_staff && <ActionForm fn="staff_remove_news" args={{ p_id: String(n.id) }} label="Remove" tone="outline" />}</li>)}</ul>}
-        </Card>
-      </Section>
-      <Section title="Promo codes">
-        <Card>
-          <ActionForm fn="staff_code" label="Make code">
-            <Field label="Code, like NEWYEAR20" name="p_code" minLength={3} maxLength={20} pattern="[A-Za-z0-9]+" autoComplete="off" />
-            <Field label="Discount in %" name="p_percent" type="number" min={1} max={90} />
-            <Field label="How many uses (empty: no limit)" name="p_max_uses" type="number" min={1} required={false} />
-            <Field label="Last day (empty: no end)" name="p_ends_on" type="date" required={false} />
-          </ActionForm>
-        </Card>
-        {codes.map((c) => (
-          <Card key={c.code}>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <Facts items={[["Code", c.code], ["Discount", `${c.percent}%`], ["Used", c.max_uses ? `${c.used} of ${c.max_uses}` : c.used], ["Sales", usd(c.sales)], ["Last day", c.ends_on ?? "No end"]]} />
-              {c.stopped ? <span className="text-[0.9rem] text-muted">Stopped</span> : <ActionForm fn="staff_stop_code" args={{ p_code: c.code }} label="Stop" tone="danger" />}
-            </div>
-          </Card>
-        ))}
-      </Section>
       <Section title="Latest activity">
-        <EventList events={events} names={names} />
+        <EventList events={events} names={Object.fromEntries(events.map((e) => [e.trader, e.traders.full_name]))} />
       </Section>
-    </Shell>
+    </>
   );
 }

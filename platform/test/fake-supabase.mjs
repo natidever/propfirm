@@ -5,7 +5,7 @@ import { createDb } from "./db.mjs";
 export async function startFake(port) {
   const { db, as } = await createDb();
   const passwords = new Map();
-  const lit = (v) => (v === null ? "null" : `'${String(v).replaceAll("'", "''")}'`);
+  const lit = (v) => (v === null ? "null" : typeof v === "object" ? lit(JSON.stringify(v)) : `'${String(v).replaceAll("'", "''")}'`);
   const name = (v) => { if (!/^[a-z_]+$/.test(v)) throw new Error("bad name"); return v; };
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const user = (id, email) => ({ id, email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() });
@@ -41,7 +41,7 @@ export async function startFake(port) {
         if (k === "order") order = " order by " + v.split(",").map((o) => `${name(o.split(".")[0])}${o.endsWith(".desc") ? " desc" : ""}`).join(", ");
         else if (!["select", "limit", "offset"].includes(k)) where += v === "not.is.null" ? ` and ${name(k)} is not null` : v.startsWith("like.") ? ` and ${name(k)} like ${lit(v.slice(5))}` : v.startsWith("gt.") ? ` and ${name(k)} > ${lit(v.slice(3))}` : v.startsWith("in.") ? ` and ${name(k)} in (${v.slice(4, -1).split(",").map(lit).join(",")})` : ` and ${name(k)} = ${lit(v.replace(/^eq\./, ""))}`;
       }
-      const account = url.searchParams.get("select")?.includes("accounts(") ? ", (select to_json(a) from public.accounts a where a.id = t.account) accounts" : "";
+      const account = url.searchParams.get("select")?.includes("accounts(") ? ", (select to_json(a) from public.accounts a where a.id = t.account) accounts" : url.searchParams.get("select")?.includes("traders(") ? ", (select to_json(r) from public.traders r where r.id = t.trader) traders" : "";
       const limit = Number(url.searchParams.get("limit")) || 1000;
       const [{ v }] = await as(me.sub, `select coalesce(json_agg(x), '[]') v from (select t.*${account} from public.${name(path.slice(9))} t where ${where}${order} limit ${limit} offset ${Number(url.searchParams.get("offset")) || 0}) x`);
       return [200, v];

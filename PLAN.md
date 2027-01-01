@@ -89,6 +89,7 @@ Market hours: Sunday 22:00 to Friday 22:00 UTC (to confirm). Fake prices can ign
 | Pay after pass | $5 to start, activation fee after passing. One step and two steps |
 | News | Funded accounts: no opening or closing from 5 minutes before to 5 minutes after big news on either currency (the client chose 5). Staff see these trades on the payout and refuse it |
 | Payments | USDT on Tron and on BNB Chain. Staff check each payment by hand |
+| Changing prices and rules | Staff can, on the Staff pages. Accounts keep the rules they were bought with. Wallets and the demo switches can only be changed in the database, so a stolen staff password cannot move customers' money |
 | CFDs | Gold, silver (1:20), US and UK oil, US30, US500, NAS100, UK100, JP225 (1:10), the client's choice. Built, but off (`settings.cfds`) until their live prices are compared with another source |
 | Most per trader | $500,000 in open accounts together |
 

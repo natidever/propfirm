@@ -97,6 +97,15 @@ export function Facts({ items }: { items: [string, ReactNode][] }) {
   );
 }
 
+/** The main numbers of a page, side by side. */
+export function Numbers({ items }: { items: [string, ReactNode][] }) {
+  return (
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line lg:flex">
+      {items.map(([name, value]) => <div key={name} className="bg-raised px-5 py-4 max-lg:last:odd:col-span-2 lg:flex-1"><dt className="text-[0.82rem] text-muted">{name}</dt><dd className="mt-0.5 text-[1.5rem] font-semibold tracking-[-0.02em]">{value}</dd></div>)}
+    </dl>
+  );
+}
+
 export function EventList({ events, names }: { events: Event[]; names?: Record<string, string> }) {
   return <ul className="divide-y divide-line text-[0.88rem]">{events.map((e) => <li key={e.id} className="gap-6 py-2.5 break-words sm:grid sm:grid-cols-[190px_minmax(0,1fr)]"><span className="block text-faint">{when(e.at)}</span><span>{names?.[e.trader] && <b>{names[e.trader]}: </b>}{e.what}</span></li>)}</ul>;
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Trade } from "./results";
 import { createClient } from "./supabase/server";
@@ -34,6 +34,12 @@ export type News = { id: number; at: string; currency: string; title: string; by
 export type NewsTrade = { account: string; ticket: number; symbol: string; did: "Opened" | "Closed"; at: string; news_at: string; title: string };
 export type Code = { code: string; percent: number; max_uses: number | null; ends_on: string | null; stopped: boolean; used: number; sales: number };
 export type Event = { id: number; what: string; at: string; trader: string };
+
+/** Money in and out of the whole firm. Demo payments are only counted, never added up. */
+export type FirmNumbers = { sales: number; sales_month: number; demo_sales: number; paid_out: number; trading: number; funded: number; traders: number };
+export type TraderRow = { id: string; full_name: string; email: string; country: string | null; identity_ok: boolean; created_at: string; paid_in: number; paid_out: number };
+/** A rule staff can change. `key` is the name of a setting. */
+export type RuleField = { key: string; label: string; unit: string; part: string; low: number; high: number; whole: boolean };
 
 /** Unwraps a query, so a failed read shows the error page and not an empty list. */
 export async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
@@ -82,4 +88,10 @@ export const getMe = cache(async (): Promise<Trader | null> => {
 
 export async function requireMe() {
   return (await getMe()) ?? redirect("/login");
+}
+
+/** Staff pages do not exist for anyone else. */
+export async function requireStaff() {
+  const me = await requireMe();
+  return me.is_staff ? me : notFound();
 }
