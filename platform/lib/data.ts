@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import type { Trade } from "./results";
 import { createClient } from "./supabase/server";
 
 export type Settings = {
@@ -13,7 +14,7 @@ export type Trader = { id: string; email: string; full_name: string; country: st
 export type Account = {
   id: string; trader: string; plan_name: string; size: number; price: number; tx: string | null; retry_of: string | null;
   rules: Settings & Plan; status: "payment" | "refused" | "active" | "passed" | "failed" | "ended";
-  phase: number; funded: boolean; balance: number | null; equity: number | null; traded_days: number;
+  phase: number; funded: boolean; balance: number | null; equity: number | null; peak: number | null; day_start: number | null; day: string | null; traded_days: number;
   started_at: string | null; reason: string | null; fail_at: number | null; target: number | null;
   retry_price: number | null; email: string; full_name: string; country: string | null; identity_ok: boolean;
 };
@@ -38,6 +39,18 @@ export async function getOffer() {
     rows<Offer>(db.from("offers").select("*").order("size")),
   ]);
   return { settings, plans, offers };
+}
+
+/** Every closed trade on these accounts, newest first. The database sends at most 1,000 rows at a time. */
+export async function getTrades(accounts: string[]): Promise<Trade[]> {
+  const db = await createClient(), all: Trade[] = [];
+  if (!accounts.length) return all;
+  for (;;) {
+    const page = await rows<Trade>(db.from("positions").select("ticket,account,symbol,side,lots,open_price,opened_at,close_price,closed_at,profit,why").in("account", accounts).not("closed_at", "is", null)
+      .order("closed_at", { ascending: false }).order("ticket", { ascending: false }).range(all.length, all.length + 999));
+    all.push(...page);
+    if (page.length < 1000) return all;
+  }
 }
 
 /** The signed-in person, or null. Cached per request. */

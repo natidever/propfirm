@@ -11,8 +11,8 @@ export function BuyForm({ settings, plans, offers, first }: { settings: Settings
       <ChallengePicker plans={plans} offers={offers} settings={settings} first={first}>
         {settings.demo_pay ? (
           <>
-            <Submit className={pay}>Pay (demo) and start trading</Submit>
-            <p className="text-[0.88rem] text-white/85">Demo payment. No money is taken, and your account starts straight away.</p>
+            <Submit className={pay}>Pay (demo)</Submit>
+            <p className="text-[0.88rem] text-white/85">Demo payment. No money is taken, and your account opens straight away.</p>
           </>
         ) : (
           <>

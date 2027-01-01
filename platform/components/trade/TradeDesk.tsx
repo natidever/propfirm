@@ -91,7 +91,7 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
     <div className="flex min-h-dvh flex-col gap-2 bg-raised p-2 lg:h-dvh">
       <header className={`${PANEL} flex flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3`}>
         <div className="mr-auto">
-          <Link href={mine ? "/dashboard" : "/staff"} className="text-[0.8rem] font-semibold text-blue hover:text-blue-hover">← {mine ? "My accounts" : "Staff"}</Link>
+          <Link href={`/account/${id}`} className="text-[0.8rem] font-semibold text-blue hover:text-blue-hover">← Account</Link>
           <h1 className="text-[1.05rem] font-semibold tracking-[-0.015em]">{name} · {a.funded ? "Funded" : `Step ${a.phase} of ${steps}`}</h1>
         </div>
         <Stat label="Balance" value={cash(a.balance)} />

@@ -19,6 +19,6 @@ export async function call(fn: Fn, _prev: Result, form: FormData): Promise<Resul
     return { error: "That did not work. Check what you entered and try again." };
   }
   revalidatePath("/", "layout");
-  if (fn === "buy" && data) redirect(`/trade/${data}`); // a demo payment starts the account at once
+  if (fn === "buy" && data) redirect(`/account/${data}`); // a demo payment starts the account at once
   return { done: true };
 }

@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { codeOf, nameOf, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
+import { Results } from "@/components/Results";
+import { EventList, Gauge, roomColor, Section, Shell } from "@/components/ui";
+import { getOffer, getTrades, requireMe, rows, type Account, type Event } from "@/lib/data";
+import { usd, when } from "@/lib/format";
+import { floors } from "@/lib/results";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Account" };
+
+export default async function AccountPage({ params, searchParams }: PageProps<"/account/[id]">) {
+  const [me, { id }, { month }, db] = await Promise.all([requireMe(), params, searchParams, createClient()]);
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const [[a], events, trades, { settings }] = await Promise.all([
+    rows<Account>(db.from("account_list").select("*").eq("id", id)),
+    rows<Event>(db.from("events").select("*").eq("account", id).order("id", { ascending: false }).limit(50)),
+    getTrades([id]),
+    getOffer(),
+  ]);
+  if (!a) notFound();
+  const mine = a.trader === me.id, active = a.status === "active", started = a.phase > 0;
+  const f = started ? floors(a) : null, dayMost = (a.size * a.rules.daily) / 100, allMost = (a.size * a.rules.overall) / 100;
+  const facts: [string, string][] = started ? [["Balance", usd(a.balance!)], ["Equity", usd(a.equity!)], ...(active ? [["Balance at the start of today", usd(f!.start)] as [string, string]] : []), ...(a.funded ? [] : [["Trading days", `${a.traded_days} of ${a.rules.min_days}`] as [string, string]])] : [];
+  const left = (floor: number) => Math.max(0, a.equity! - floor);
+  return (
+    <Shell me={me}>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Link href={mine ? "/dashboard" : "/staff"} className="text-[0.88rem] font-semibold text-blue hover:text-blue-hover">← {mine ? "My accounts" : "Staff"}</Link>
+            <div className="mt-2 flex flex-wrap items-center gap-3"><h1 className="text-[1.75rem] font-semibold tracking-[-0.025em]">{nameOf(a)}</h1><StatusBadge a={a} /></div>
+            <p className="mt-1 text-[0.92rem] text-muted">{stageOf(a)}, {codeOf(a.id)}{a.started_at && `, started ${when(a.started_at)}`}</p>
+          </div>
+          {started && <Link href={`/trade/${a.id}`} className={`btn btn-lg max-sm:w-full ${active ? "btn-primary" : "btn-outline"}`}>{active && mine ? "Start trading" : "Open the chart"}</Link>}
+        </div>
+        {a.reason && <p className="rounded-[12px] bg-danger-soft px-4 py-3 text-[0.92rem] text-danger">{a.reason}</p>}
+        {a.status === "payment" && <p className="rounded-[12px] bg-caution-soft px-4 py-3 text-[0.92rem] text-caution">We are checking the payment. The account opens after that.</p>}
+        {a.status === "passed" && <p className="rounded-[12px] bg-caution-soft px-4 py-3 text-[0.92rem] text-caution">We need to check your identity before funding. Our team will email you.</p>}
+        {mine && a.retry_price !== null && <Retry a={a} demoPay={settings.demo_pay} />}
+        {facts.length > 0 && (
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line lg:flex">
+            {facts.map(([name, value]) => <div key={name} className="bg-raised px-5 py-4 max-lg:last:odd:col-span-2 lg:flex-1"><dt className="text-[0.82rem] text-muted">{name}</dt><dd className="mt-0.5 text-[1.5rem] font-semibold tracking-[-0.02em]">{value}</dd></div>)}
+          </dl>
+        )}
+        {active && (
+          <div className={`grid gap-x-10 gap-y-6 rounded-[16px] border border-line p-5 sm:p-6 ${a.target ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+            <Gauge label={`Daily loss left (${a.rules.daily}%)`} value={usd(left(f!.daily))} share={left(f!.daily) / dayMost} color={roomColor(left(f!.daily) / dayMost)} hint={`Fails at ${usd(f!.daily)}`} />
+            <Gauge label={`Overall loss left (${a.rules.overall}%)`} value={usd(left(f!.overall))} share={left(f!.overall) / allMost} color={roomColor(left(f!.overall) / allMost)} hint={`Fails at ${usd(f!.overall)}`} />
+            {a.target && <Gauge label="Profit target" value={`${usd(Math.max(0, a.balance! - a.size))} of ${usd(a.target - a.size)}`} share={(a.balance! - a.size) / (a.target - a.size)} color="bg-ok" hint={`Pass at ${usd(a.target)}`} />}
+          </div>
+        )}
+      </div>
+      {started && <Results trades={trades} month={month} path={`/account/${a.id}`} />}
+      {events.length > 0 && <Section title="History"><EventList events={events} /></Section>}
+    </Shell>
+  );
+}

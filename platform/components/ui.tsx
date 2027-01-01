@@ -23,7 +23,9 @@ export function Shell({ me, children }: { me: Trader; children: ReactNode }) {
         <Link href="/challenge" className="btn btn-primary max-lg:h-9 max-lg:px-3 lg:mb-3">New challenge</Link>
         <nav aria-label="Main" className="-mx-1 flex w-full gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:px-0">
           <NavLink href="/dashboard" icon="accounts">My accounts</NavLink>
-          <NavLink href="/dashboard#payouts" icon="payouts">Payouts</NavLink>
+          <NavLink href="/stats" icon="stats">My stats</NavLink>
+          <NavLink href="/payouts" icon="payouts">Payouts</NavLink>
+          <NavLink href="/offers" icon="offers">My offers</NavLink>
           <NavLink href="/#rules" icon="rules">Rules</NavLink>
           {me.is_staff && <NavLink href="/staff" icon="staff">Staff</NavLink>}
           <form action="/auth/signout" method="post" className="shrink-0 lg:hidden"><button className="nav-link">Sign out</button></form>
