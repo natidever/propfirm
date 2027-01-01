@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { ChallengePicker } from "@/components/ChallengePicker";
+import { CodeField } from "@/components/CodeField";
 import type { Offer, Plan, Settings } from "@/lib/data";
 
 export function BuyForm({ settings, plans, offers, first }: { settings: Settings; plans: Plan[]; offers: Offer[]; first: { plan?: string; size?: number } }) {
+  const [off, setOff] = useState(0);
   const pay = "btn btn-lg w-full bg-white text-navy hover:bg-blue-soft";
   return (
     <ActionForm fn="buy" className="buy space-y-4">
-      <ChallengePicker plans={plans} offers={offers} settings={settings} first={first}>
+      <ChallengePicker plans={plans} offers={offers} settings={settings} first={first} off={off}>
+        <CodeField onDiscount={setOff} />
         {settings.demo_pay ? (
           <>
             <Submit className={pay}>Pay (demo)</Submit>

@@ -25,6 +25,8 @@ export function Shell({ me, children }: { me: Trader; children: ReactNode }) {
           <NavLink href="/dashboard" icon="accounts">My accounts</NavLink>
           <NavLink href="/stats" icon="stats">My stats</NavLink>
           <NavLink href="/payouts" icon="payouts">Payouts</NavLink>
+          <NavLink href="/certificates" icon="certificates">Certificates</NavLink>
+          <NavLink href="/leaderboard" icon="leaderboard">Leaderboard</NavLink>
           <NavLink href="/offers" icon="offers">My offers</NavLink>
           <NavLink href="/#rules" icon="rules">Rules</NavLink>
           {me.is_staff && <NavLink href="/staff" icon="staff">Staff</NavLink>}

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 
-export type Fn = "buy" | "request_payout" | "staff_start" | "staff_refuse" | "staff_identity" | "staff_pay" | "staff_refuse_payout";
+export type Fn = "buy" | "request_payout" | "staff_start" | "staff_refuse" | "staff_identity" | "staff_pay" | "staff_refuse_payout" | "staff_code" | "staff_stop_code";
 export type Result = { error?: string; done?: boolean } | null;
 
 /** Calls a database function with the form's fields. The database checks who may do what. */
@@ -21,4 +21,11 @@ export async function call(fn: Fn, _prev: Result, form: FormData): Promise<Resul
   revalidatePath("/", "layout");
   if (fn === "buy" && data) redirect(`/account/${data}`); // a demo payment starts the account at once
   return { done: true };
+}
+
+/** What a discount code takes off, before paying. */
+export async function checkCode(code: string): Promise<{ percent?: number; error?: string }> {
+  const { data, error } = await (await createClient()).rpc("check_code", { p_code: code });
+  if (error) return { error: error.code === "P0001" ? error.message : "We could not check this code. Try again." };
+  return { percent: Number(data) };
 }

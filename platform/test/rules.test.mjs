@@ -81,8 +81,13 @@ test("passing needs the target, three trading days and no open trades", async ()
   assert.deepEqual([a.status, a.phase, a.balance, a.target, a.traded_days], ["active", 2, 100000, 108000, 0]);
 });
 
-test("time runs out after 30 days, closing open trades", async () => {
+test("there is no time limit; if the firm sets one, time runs out and open trades close", async () => {
+  const free = await w.open("2-step");
+  await w.age(free, 400); await w.engine();
+  assert.equal(await status(free), "active");
+  await w.db.exec("update settings set limit_days = 30");
   const id = await w.open("2-step");
+  await w.db.exec("update settings set limit_days = null");
   await w.trade1(id);
   await w.age(id, 29); await w.engine();
   assert.equal(await status(id), "active");

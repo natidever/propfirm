@@ -20,8 +20,9 @@ export type Account = {
 };
 export type Payout = {
   id: string; account: string; size: number; profit: number; amount: number; wallet: string; status: "requested" | "paid" | "refused"; tx: string | null;
-  reason: string | null; created_at: string; email: string; full_name: string; account_status: string;
+  reason: string | null; created_at: string; decided_at: string | null; email: string; full_name: string; account_status: string;
 };
+export type Code = { code: string; percent: number; max_uses: number | null; ends_on: string | null; stopped: boolean; used: number; sales: number };
 export type Event = { id: number; what: string; at: string; trader: string };
 
 /** Unwraps a query, so a failed read shows the error page and not an empty list. */

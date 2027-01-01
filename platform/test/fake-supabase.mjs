@@ -31,17 +31,19 @@ export async function startFake(port) {
     if (path === "/auth/v1/logout") return [204];
     if (path.startsWith("/rest/v1/rpc/")) {
       const args = Object.entries(body).map(([k, v]) => `${name(k)} => ${lit(v)}`).join(", ");
-      const [{ v }] = await as(me.sub, `select to_json(public.${name(path.slice(13))}(${args})) v`);
+      const fn = `public.${name(path.slice(13))}(${args})`;
+      const [{ v }] = await as(me.sub, fn.startsWith("public.leaderboard(") ? `select coalesce(json_agg(x), '[]') v from ${fn} x` : `select to_json(${fn}) v`);
       return v === null ? [204] : [200, v];
     }
     if (path.startsWith("/rest/v1/")) {
       let where = "true", order = "";
       for (const [k, v] of url.searchParams) {
         if (k === "order") order = " order by " + v.split(",").map((o) => `${name(o.split(".")[0])}${o.endsWith(".desc") ? " desc" : ""}`).join(", ");
-        else if (k !== "select" && k !== "limit") where += v === "not.is.null" ? ` and ${name(k)} is not null` : v.startsWith("in.") ? ` and ${name(k)} in (${v.slice(4, -1).split(",").map(lit).join(",")})` : ` and ${name(k)} = ${lit(v.replace(/^eq\./, ""))}`;
+        else if (!["select", "limit", "offset"].includes(k)) where += v === "not.is.null" ? ` and ${name(k)} is not null` : v.startsWith("like.") ? ` and ${name(k)} like ${lit(v.slice(5))}` : v.startsWith("in.") ? ` and ${name(k)} in (${v.slice(4, -1).split(",").map(lit).join(",")})` : ` and ${name(k)} = ${lit(v.replace(/^eq\./, ""))}`;
       }
+      const account = url.searchParams.get("select")?.includes("accounts(") ? ", (select to_json(a) from public.accounts a where a.id = t.account) accounts" : "";
       const limit = Number(url.searchParams.get("limit")) || 1000;
-      const [{ v }] = await as(me.sub, `select coalesce(json_agg(x), '[]') v from (select * from public.${name(path.slice(9))} where ${where}${order} limit ${limit}) x`);
+      const [{ v }] = await as(me.sub, `select coalesce(json_agg(x), '[]') v from (select t.*${account} from public.${name(path.slice(9))} t where ${where}${order} limit ${limit} offset ${Number(url.searchParams.get("offset")) || 0}) x`);
       return [200, v];
     }
     return [404, { message: path }];

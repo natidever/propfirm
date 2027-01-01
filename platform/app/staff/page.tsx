@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import { Card, Empty, EventList, Facts, Field, Section, Shell } from "@/components/ui";
 import { countryName } from "@/lib/countries";
-import { requireMe, rows, type Account, type Event, type Payout } from "@/lib/data";
+import { requireMe, rows, type Account, type Code, type Event, type Payout } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,10 +32,11 @@ export default async function StaffPage() {
   const me = await requireMe();
   if (!me.is_staff) notFound();
   const db = await createClient();
-  const [open, payouts, events] = await Promise.all([
+  const [open, payouts, events, codes] = await Promise.all([
     rows<Account>(db.from("account_list").select("*").in("status", ["payment", "passed", "active"]).order("created_at")),
     rows<Payout>(db.from("payout_list").select("*").eq("status", "requested").order("created_at")),
     rows<Event>(db.from("events").select("*").order("id", { ascending: false }).limit(50)),
+    rows<Code>(db.from("code_list").select("*").order("stopped").order("created_at", { ascending: false })),
   ]);
   const by = (status: Account["status"]) => open.filter((a) => a.status === status);
   const unchecked = open.filter((a) => !a.identity_ok && (a.status === "passed" || (a.status === "active" && a.funded)));
@@ -80,6 +81,24 @@ export default async function StaffPage() {
           </Row>
         ))}
         {!by("active").length && <Empty>No accounts are trading.</Empty>}
+      </Section>
+      <Section title="Promo codes">
+        <Card>
+          <ActionForm fn="staff_code" label="Make code">
+            <Field label="Code, like NEWYEAR20" name="p_code" minLength={3} maxLength={20} pattern="[A-Za-z0-9]+" autoComplete="off" />
+            <Field label="Discount in %" name="p_percent" type="number" min={1} max={90} />
+            <Field label="How many uses (empty: no limit)" name="p_max_uses" type="number" min={1} required={false} />
+            <Field label="Last day (empty: no end)" name="p_ends_on" type="date" required={false} />
+          </ActionForm>
+        </Card>
+        {codes.map((c) => (
+          <Card key={c.code}>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <Facts items={[["Code", c.code], ["Discount", `${c.percent}%`], ["Used", c.max_uses ? `${c.used} of ${c.max_uses}` : c.used], ["Sales", usd(c.sales)], ["Last day", c.ends_on ?? "No end"]]} />
+              {c.stopped ? <span className="text-[0.9rem] text-muted">Stopped</span> : <ActionForm fn="staff_stop_code" args={{ p_code: c.code }} label="Stop" tone="danger" />}
+            </div>
+          </Card>
+        ))}
       </Section>
       <Section title="Latest activity">
         <EventList events={events} names={names} />

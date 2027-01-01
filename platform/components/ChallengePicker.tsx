@@ -6,8 +6,8 @@ import type { Offer, Plan, Settings } from "@/lib/data";
 import { usd } from "@/lib/format";
 
 /** Choose a challenge and a size, and see its price and terms. The choice is sent with any form around it, or with `link`. */
-export function ChallengePicker({ plans, offers, settings: s, first, link, children }: {
-  plans: Plan[]; offers: Offer[]; settings: Settings; first?: { plan?: string; size?: number }; link?: { signedIn: boolean; label: string }; children?: ReactNode;
+export function ChallengePicker({ plans, offers, settings: s, first, link, off = 0, children }: {
+  plans: Plan[]; offers: Offer[]; settings: Settings; first?: { plan?: string; size?: number }; link?: { signedIn: boolean; label: string }; off?: number; children?: ReactNode;
 }) {
   const [planId, setPlan] = useState((plans.find((p) => p.plan === first?.plan) ?? plans[0]).plan);
   const [wanted, setSize] = useState(first?.size ?? offers[0].size);
@@ -46,7 +46,7 @@ export function ChallengePicker({ plans, offers, settings: s, first, link, child
       <div className="navy flex flex-col gap-7 rounded-[24px] p-6 sm:p-8">
         <div>
           <p className="text-white/85">{usd(offer.size)} account, {plan.name.toLowerCase()}</p>
-          <p className="mt-2 text-[3.5rem] leading-none font-semibold tracking-[-0.04em] proportional-nums">{usd(offer.price)}</p>
+          <p className="mt-2 text-[3.5rem] leading-none font-semibold tracking-[-0.04em] proportional-nums">{usd(Math.round(offer.price * (100 - off)) / 100)}{off > 0 && <s className="ml-3 text-[1.5rem] font-normal tracking-normal text-white/75"><span className="sr-only">Before: </span>{usd(offer.price)}</s>}</p>
           <p className="mt-2 text-[0.9rem] text-white/85">Paid once. No monthly fee.</p>
         </div>
         <Scale size={offer.size} target={plan.targets[0]} several={plan.targets.length > 1} daily={s.daily} overall={s.overall} />

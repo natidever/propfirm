@@ -77,7 +77,7 @@ Market hours: Sunday 22:00 to Friday 22:00 UTC (to confirm). Fake prices can ign
 | Overall loss | 8% of account size below the starting balance |
 | Overall loss, funded one-step and instant | 8% below the highest equity, and stops rising at the starting balance |
 | Targets | One step 8%. Two steps 5%, 8%. Three steps 5%, 8%, 5% |
-| Time | 30 calendar days per step, at least 3 trading days |
+| Time | No limit (the client removed the 30 days on 1 January 2027), at least 3 trading days per step |
 | First payout | 14 days, 4 trading days with $1,000 profit in total per $100,000 (assumed) |
 | Buffer | The first 3% of profit is never paid out |
 | Payouts | 80% to the trader, every 14 days, $200 minimum, paid within 3 working days |
