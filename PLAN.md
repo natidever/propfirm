@@ -81,7 +81,8 @@ Market hours: Sunday 22:00 to Friday 22:00 UTC (to confirm). Fake prices can ign
 | First payout | 14 days and 5 trading days (the client chose 5 on 1 January 2027). His 1% minimum profit is always met, because nothing is paid below the 3% buffer |
 | Buffer | The first 3% of profit is never paid out |
 | Payouts | 80% to the trader, every 14 days, $200 minimum, paid within 3 working days |
-| Growth | 15% each time, after 10% profit over 3 months and 2 payouts |
+| Growth | 15% each time, after 10% profit over 3 months and 2 payouts, when staff agree |
+| Affiliates | 15% of every payment of a trader they invited (the client chose 15% on 1 January 2027), paid from $50 (assumed) |
 | Retry | 15% off after a failed challenge. Half price once after a failed funded account |
 | Identity | Before funding. Instant accounts: before the first payout |
 | Sizes | $5k, $10k, $20k, $25k, $50k, $100k, $200k |
@@ -121,6 +122,8 @@ Prices per challenge type are in his round 2 answers (database table `questionna
 - **Real prices cost money.** Cheap plans are mostly personal or internal use only. One provider, Tiingo, lists $250 a month for start-ups that show prices to customers. Get permission in writing.
 - **Supabase free plan:** 500 MB database and 5 GB of traffic a month. At about 1 KB a second for each open trading screen, 5 GB is roughly 1,400 screen-hours a month, shared with PropFirmEmerge. Old one-minute candles and cron logs are deleted to save space.
 - **Once a second, not every price change.** One run took 0.13 seconds for 500 accounts with 1,500 open trades on a laptop; a free server is slower. Move the engine to an always-on server if there are many traders.
+
+- **Before real sales open:** end all demo accounts and clear invite money earned from demo payments. Otherwise they could be paid out as real money.
 
 ## 8. Assumed until the client answers
 

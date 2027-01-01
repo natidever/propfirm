@@ -7,23 +7,27 @@ import { createClient } from "./supabase/server";
 export type Settings = {
   pay_to: string; demo_pay: boolean; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
   first_payout_days: number; first_payout_traded: number; payout_days: number; min_payout: number; retry_discount: number; replace_discount: number; max_total: number;
+  grow_percent: number; grow_profit: number; grow_months: number; grow_payouts: number; invite_percent: number; min_invite_payout: number;
 };
 export type Plan = { plan: string; name: string; targets: number[]; trails: boolean; pay_later: boolean };
 export type Offer = { plan: string; size: number; price: number };
 /** Pay After Pass: `entry` to start, `activation` after passing. */
 export type Later = { size: number; entry: number; activation: number };
-export type Trader = { id: string; email: string; full_name: string; country: string | null; identity_ok: boolean; is_staff: boolean };
+export type Trader = { id: string; email: string; full_name: string; country: string | null; identity_ok: boolean; is_staff: boolean; invite_code: string };
 export type Account = {
   id: string; trader: string; plan_name: string; size: number; price: number; tx: string | null; retry_of: string | null;
   rules: Settings & Plan; status: "payment" | "refused" | "active" | "passed" | "failed" | "ended";
   phase: number; funded: boolean; balance: number | null; equity: number | null; peak: number | null; day_start: number | null; day: string | null; traded_days: number;
   started_at: string | null; reason: string | null; fail_at: number | null; target: number | null;
   retry_price: number | null; activation: number | null; activation_tx: string | null; activation_paid: boolean; email: string; full_name: string; country: string | null; identity_ok: boolean;
+  /** Progress to the next growth. Null unless this is an active funded account. */
+  grow_from: string | null; grow_payouts: number | null; grow_profit: number | null; grow_ready: boolean | null;
 };
 export type Payout = {
   id: string; account: string; size: number; profit: number; amount: number; wallet: string; status: "requested" | "paid" | "refused"; tx: string | null;
   reason: string | null; created_at: string; decided_at: string | null; email: string; full_name: string; account_status: string;
 };
+export type InvitePayout = { id: string; amount: number; wallet: string; status: Payout["status"]; tx: string | null; reason: string | null; created_at: string; email: string; full_name: string; identity_ok: boolean; friends: number };
 export type Code = { code: string; percent: number; max_uses: number | null; ends_on: string | null; stopped: boolean; used: number; sales: number };
 export type Event = { id: number; what: string; at: string; trader: string };
 

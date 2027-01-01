@@ -1,7 +1,7 @@
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Field, type Tone } from "@/components/ui";
-import type { Account } from "@/lib/data";
-import { usd } from "@/lib/format";
+import { Badge, Field, Gauge, Section, type Tone } from "@/components/ui";
+import type { Account, Settings } from "@/lib/data";
+import { usd, when } from "@/lib/format";
 
 const STATUS: Record<Account["status"], [string, Tone]> = {
   payment: ["Checking your payment", "caution"],
@@ -42,5 +42,24 @@ export function Passed({ a, demoPay, payTo, mine = true }: { a: Account; demoPay
       )}
       {!a.identity_ok && <p>We need to check your identity before funding. Our team will email you.</p>}
     </div>
+  );
+}
+
+/** How close a funded account is to growing. */
+export function Growth({ a, settings }: { a: Account; settings: Settings }) {
+  const s = { ...settings, ...a.rules }, from = new Date(a.grow_from!), now = new Date();
+  const start = new Date(from); start.setUTCMonth(start.getUTCMonth() - s.grow_months);
+  const profit = Math.max(0, a.grow_profit!);
+  return (
+    <Section title="Account growth">
+      <div className="space-y-6 rounded-[16px] border border-line p-5 sm:p-6">
+        <p className="max-w-[65ch] text-[0.92rem] text-muted">{a.grow_ready ? "You have done all three. Our team checks your trades, then your account grows." : `Your account grows by ${s.grow_percent}% when you have done all three. Then the count starts again.`}</p>
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-3">
+          <Gauge label="Time" value={`${s.grow_months} months`} share={(now.getTime() - start.getTime()) / (from.getTime() - start.getTime())} color="bg-ok" hint={from <= now ? "Done" : `Until ${when(a.grow_from!).split(",")[0]}`} />
+          <Gauge label="Paid payouts" value={`${a.grow_payouts} of ${s.grow_payouts}`} share={a.grow_payouts! / s.grow_payouts} color="bg-ok" hint={a.grow_payouts! >= s.grow_payouts ? "Done" : "Counted when we pay them"} />
+          <Gauge label="Profit" value={`${profit}% of ${s.grow_profit}%`} share={profit / s.grow_profit} color="bg-ok" hint="Payouts you took count too" />
+        </div>
+      </div>
+    </Section>
   );
 }

@@ -26,6 +26,7 @@ export default async function RulesPage() {
     ["Not allowed", "Trading robots, and copying another person’s trades. You can copy between your own accounts."],
     ["Account limit", `Your open accounts can be ${usd(s.max_total)} together at most.`],
     ["Payouts", `For funded accounts only. The first ${s.buffer}% of profit stays in the account, and you get ${s.share}% of the rest. Close your open trades first. The smallest payout is ${usd(s.min_payout)}.`],
+    ["Account growth", `A funded account grows by ${s.grow_percent}% after ${s.grow_months} months, ${s.grow_payouts} paid payouts and ${s.grow_profit}% profit, once our team has checked the trades. Then the count starts again.`],
     ["Payout timing", `The first after ${s.first_payout_days} days and ${s.first_payout_traded} trading days, then every ${s.payout_days} days.`],
     ["Identity", "We check your identity before a funded account opens. With an instant account, before your first payout."],
     ["Countries", `We cannot accept traders from these countries: ${new Intl.ListFormat("en-GB").format(NOT_SERVED)}.`],

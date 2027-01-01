@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { FIRM, Logo } from "@/components/ui";
 import { getMe } from "@/lib/data";
 
-const LINKS = [["/#challenges", "Challenges"], ["/#platform", "Platform"], ["/rules", "Rules"], ["/rules#faq", "FAQ"]];
+const LINKS = [["/#challenges", "Challenges"], ["/#platform", "Platform"], ["/rules", "Rules"], ["/rules#faq", "FAQ"], ["/affiliates", "Affiliates"]];
 export const H2 = "text-[clamp(2.1rem,4.2vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance";
 
 /** The menu and footer around every public page. */

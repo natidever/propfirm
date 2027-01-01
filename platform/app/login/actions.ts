@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,7 +27,8 @@ export async function submit(mode: Mode, _prev: LoginState, form: FormData): Pro
     const country = String(form.get("country") ?? "");
     if (full_name.length < 2 || !country) return { error: "Enter your full name and country." };
     if (!form.get("agree")) return { error: "Confirm your age and location." };
-    const { data, error } = await auth.signUp({ email, password, options: { data: { full_name, country }, emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(after(form))}` } });
+    const invite = (await cookies()).get("invite")?.value;
+    const { data, error } = await auth.signUp({ email, password, options: { data: { full_name, country, invite }, emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(after(form))}` } });
     if (error) return { error: error.code === "weak_password" || error.code === "over_email_send_rate_limit" ? error.message : "We could not create that account. Check your details, or sign in if you already have one." };
     if (!data.session) return { sent: "Check your email and open the link to finish joining. If it is not there, look in your spam folder." };
   } else if ((await auth.signInWithPassword({ email, password })).error) {

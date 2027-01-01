@@ -28,6 +28,7 @@ export function Shell({ me, children }: { me: Trader; children: ReactNode }) {
           <NavLink href="/certificates" icon="certificates">Certificates</NavLink>
           <NavLink href="/leaderboard" icon="leaderboard">Leaderboard</NavLink>
           <NavLink href="/offers" icon="offers">My offers</NavLink>
+          <NavLink href="/invite" icon="invite">Invite friends</NavLink>
           <NavLink href="/rules" icon="rules">Rules and FAQ</NavLink>
           {me.is_staff && <NavLink href="/staff" icon="staff">Staff</NavLink>}
           <form action="/auth/signout" method="post" className="shrink-0 lg:hidden"><button className="nav-link">Sign out</button></form>
@@ -58,6 +59,8 @@ export const Empty = ({ children }: { children: ReactNode }) => <p className="ro
 const TONES = { ok: "bg-ok-soft text-ok", caution: "bg-caution-soft text-caution", danger: "bg-danger-soft text-danger" };
 export type Tone = keyof typeof TONES;
 export const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`inline-block rounded-[7px] px-2.5 py-1 text-[0.78rem] font-semibold whitespace-nowrap ${TONES[tone]}`}>{children}</span>;
+
+export const PAYOUT_STATUS = { requested: ["Being checked", "caution"], paid: ["Paid", "ok"], refused: ["Refused", "danger"] } as const;
 
 /** How much of a limit is left, or of a target is done. */
 export function Gauge({ label, value, share, color, hint }: { label: string; value: string; share: number; color: string; hint: string }) {

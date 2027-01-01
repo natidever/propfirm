@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { codeOf, nameOf } from "@/components/AccountParts";
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, Empty, Facts, Field, Section, Shell } from "@/components/ui";
+import { Badge, Card, Empty, Facts, Field, PAYOUT_STATUS, Section, Shell } from "@/components/ui";
 import { getOffer, requireMe, rows, type Account, type Payout } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Payouts" };
-const STATUS = { requested: ["Being checked", "caution"], paid: ["Paid", "ok"], refused: ["Refused", "danger"] } as const;
 
 export default async function PayoutsPage() {
   const [me, db, { settings: s }] = await Promise.all([requireMe(), createClient(), getOffer()]);
@@ -37,7 +36,7 @@ export default async function PayoutsPage() {
       <Section title="Your payouts">
         {payouts.map((p) => (
           <Card key={p.id}>
-            <div className="flex items-start justify-between gap-3"><h3 className="text-[1.15rem] font-semibold">{usd(p.amount)}</h3><Badge tone={STATUS[p.status][1]}>{STATUS[p.status][0]}</Badge></div>
+            <div className="flex items-start justify-between gap-3"><h3 className="text-[1.15rem] font-semibold">{usd(p.amount)}</h3><Badge tone={PAYOUT_STATUS[p.status][1]}>{PAYOUT_STATUS[p.status][0]}</Badge></div>
             <Facts items={[["Account", codeOf(p.account)], ["Requested", when(p.created_at)], ["Wallet", p.wallet], ...((p.tx ? [["Transaction", p.tx]] : p.reason ? [["Reason", p.reason]] : []) as [string, string][])]} />
           </Card>
         ))}

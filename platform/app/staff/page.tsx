@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import { Card, Empty, EventList, Facts, Field, Section, Shell } from "@/components/ui";
 import { countryName } from "@/lib/countries";
-import { requireMe, rows, type Account, type Code, type Event, type Payout } from "@/lib/data";
+import { getOffer, requireMe, rows, type Account, type Code, type Event, type InvitePayout, type Payout } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,15 +31,17 @@ function Row({ a, facts, children }: { a: Account; facts: [string, ReactNode][];
 export default async function StaffPage() {
   const me = await requireMe();
   if (!me.is_staff) notFound();
-  const db = await createClient();
-  const [open, payouts, events, codes] = await Promise.all([
+  const [db, { settings }] = await Promise.all([createClient(), getOffer()]);
+  const [open, payouts, events, codes, invites] = await Promise.all([
     rows<Account>(db.from("account_list").select("*").in("status", ["payment", "passed", "active"]).order("created_at")),
     rows<Payout>(db.from("payout_list").select("*").eq("status", "requested").order("created_at")),
     rows<Event>(db.from("events").select("*").order("id", { ascending: false }).limit(50)),
     rows<Code>(db.from("code_list").select("*").order("stopped").order("created_at", { ascending: false })),
+    rows<InvitePayout>(db.from("invite_payout_list").select("*").eq("status", "requested").order("created_at")),
   ]);
   const by = (status: Account["status"]) => open.filter((a) => a.status === status);
   const fees = by("passed").filter((a) => a.activation_tx && !a.activation_paid);
+  const growing = open.filter((a) => a.grow_ready);
   const unchecked = open.filter((a) => !a.identity_ok && (a.status === "passed" || (a.status === "active" && a.funded)));
   const names = Object.fromEntries(open.map((a) => [a.trader, a.full_name]));
   return (
@@ -87,6 +89,28 @@ export default async function StaffPage() {
         ))}
         {!payouts.length && <Empty>No payouts are waiting.</Empty>}
       </Section>
+      {invites.length > 0 && (
+        <Section title={`Invite money to pay (${invites.length})`}>
+          {invites.map((p) => (
+            <Card key={p.id}>
+              <div><h3 className="text-[1.05rem] font-semibold tracking-[-0.01em]">{p.full_name} · {usd(p.amount)}</h3><p className="text-[0.85rem] break-words text-muted">{p.email}</p></div>
+              <Facts items={[["People invited", p.friends], ["Identity", p.identity_ok ? "Checked" : "Not checked"], ["Pay to wallet", p.wallet], ["Requested", when(p.created_at)]]} />
+              <ActionForm fn="staff_invite_payout" args={{ p_payout: p.id }} label="Mark as paid"><Field label="Transaction ID" name="p_tx" minLength={10} /></ActionForm>
+              <ActionForm fn="staff_invite_payout" args={{ p_payout: p.id }} label="Refuse" tone="danger"><Field label="Reason, shown to the trader" name="p_reason" /></ActionForm>
+            </Card>
+          ))}
+        </Section>
+      )}
+      {growing.length > 0 && (
+        <Section title={`Ready to grow (${growing.length})`}>
+          {growing.map((a) => (
+            <Row key={a.id} a={a} facts={[["Profit", `${a.grow_profit}%`], ["Paid payouts", a.grow_payouts], ["Balance", usd(a.balance!)]]}>
+              <Link href={`/trade/${a.id}`} className="inline-block text-[0.9rem] font-semibold text-blue hover:text-blue-hover">Check this trader’s trades first</Link>
+              <ActionForm fn="staff_grow" args={{ p_account: a.id }} label={`Grow by ${a.rules.grow_percent ?? settings.grow_percent}%`} />
+            </Row>
+          ))}
+        </Section>
+      )}
       <Section title={`Trading now (${by("active").length})`}>
         {by("active").map((a) => (
           <Row key={a.id} a={a} facts={[["Balance", usd(a.balance!)], ["Equity", usd(a.equity!)], ["Fails at", usd(a.fail_at!)], ["Target", a.target ? usd(a.target) : "None"], ["Trading days", a.traded_days]]}>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { codeOf, nameOf, Passed, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
+import { codeOf, Growth, nameOf, Passed, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
 import { Results } from "@/components/Results";
 import { EventList, Gauge, roomColor, Section, Shell } from "@/components/ui";
 import { getOffer, getTrades, requireMe, rows, type Account, type Event } from "@/lib/data";
@@ -53,6 +53,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
           </div>
         )}
       </div>
+      {a.grow_from && <Growth a={a} settings={settings} />}
       {started && <Results trades={trades} month={month} path={`/account/${a.id}`} />}
       {events.length > 0 && <Section title="History"><EventList events={events} /></Section>}
     </Shell>
