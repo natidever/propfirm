@@ -64,7 +64,7 @@ export function ChallengePicker({ plans, offers, settings: s, later = [], first,
         </div>
         <Scale size={offer.size} target={plan.targets[0]} several={plan.targets.length > 1} daily={s.daily} overall={s.overall} />
         <div className="mt-auto space-y-4">
-          {link && <Link href={link.signedIn ? buy : `/login?next=${encodeURIComponent(buy)}`} className="btn btn-lg w-full bg-white text-navy hover:bg-blue-soft">{link.label}</Link>}
+          {link && <Link href={link.signedIn ? buy : `/login?next=${encodeURIComponent(buy)}`} className="btn btn-lg w-full bg-white text-navy hover:bg-[#dbe7ff]">{link.label}</Link>}
           {children}
         </div>
       </div>

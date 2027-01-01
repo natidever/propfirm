@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Staff" };
 /** A payment, with a link to see it on its network. */
 function Tx({ id }: { id: string | null }) {
   const link = id && txLink(id);
-  return link ? <a href={link} target="_blank" rel="noreferrer" className="break-all text-blue hover:text-blue-hover">{id}</a> : id;
+  return link ? <a href={link} target="_blank" rel="noreferrer" className="break-all text-link hover:text-link-hover">{id}</a> : id;
 }
 
 function Row({ a, facts, children }: { a: Account; facts: [string, ReactNode][]; children: ReactNode }) {
@@ -91,7 +91,7 @@ export default async function StaffPage() {
           <Card key={p.id}>
             <h3 className="text-[1.05rem] font-semibold tracking-[-0.01em]">{p.full_name} · {usd(p.amount)}</h3>
             <Facts items={[["Account", usd(p.size)], ["Account status", p.account_status], ["Profit taken out", usd(p.profit)], ["Pay USDT to", p.wallet], ["Network", networkOf(p.wallet)], ["Requested", when(p.created_at)]]} />
-            <Link href={`/trade/${p.account}`} className="inline-block text-[0.9rem] font-semibold text-blue hover:text-blue-hover">Check this trader’s trades first</Link>
+            <Link href={`/trade/${p.account}`} className="inline-block text-[0.9rem] font-semibold text-link hover:text-link-hover">Check this trader’s trades first</Link>
             {newsTrades.some((n) => n.account === p.account) ? (
               <div className="rounded-[12px] bg-danger-soft px-4 py-3 text-[0.9rem] text-danger">
                 <p className="font-semibold">Traded within {settings.news_minutes} minutes of big news. Your rule is to refuse the whole payout.</p>
@@ -120,7 +120,7 @@ export default async function StaffPage() {
         <Section title={`Ready to grow (${growing.length})`}>
           {growing.map((a) => (
             <Row key={a.id} a={a} facts={[["Profit", `${a.grow_profit}%`], ["Paid payouts", a.grow_payouts], ["Balance", usd(a.balance!)]]}>
-              <Link href={`/trade/${a.id}`} className="inline-block text-[0.9rem] font-semibold text-blue hover:text-blue-hover">Check this trader’s trades first</Link>
+              <Link href={`/trade/${a.id}`} className="inline-block text-[0.9rem] font-semibold text-link hover:text-link-hover">Check this trader’s trades first</Link>
               <ActionForm fn="staff_grow" args={{ p_account: a.id }} label={`Grow by ${a.rules.grow_percent ?? settings.grow_percent}%`} />
             </Row>
           ))}

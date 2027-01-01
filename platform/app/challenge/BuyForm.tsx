@@ -10,7 +10,7 @@ import { TX_FORMAT } from "@/lib/wallets";
 
 export function BuyForm({ settings, plans, offers, later, first }: { settings: Settings; plans: Plan[]; offers: Offer[]; later: Later[]; first: { plan?: string; size?: number; later?: boolean } }) {
   const [off, setOff] = useState(0), [after, setAfter] = useState(!!first.later && !!plans.find((p) => p.plan === first.plan)?.pay_later);
-  const pay = "btn btn-lg w-full bg-white text-navy hover:bg-blue-soft";
+  const pay = "btn btn-lg w-full bg-white text-navy hover:bg-[#dbe7ff]";
   return (
     <ActionForm fn="buy" className="buy space-y-4">
       <ChallengePicker plans={plans} offers={offers} settings={settings} later={later} first={first} off={off} onLater={(v) => { setAfter(v); if (v) setOff(0); }}>

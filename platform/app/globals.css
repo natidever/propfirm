@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
-/* A laptop screen, where the whole home chart must still fit */
-@custom-variant short (@media (min-width: 1024px) and (max-height: 820px));
-
 :root {
-  --ground: #ffffff;
-  --raised: #f4f6f9;
-  --tint: #eef3fc;
-  --hover: #eaeef4;
-  --line: #e1e6ed;
-  --line-strong: #c9d1dc;
-  --text: #0a1424;
-  --muted: #465266;
-  --faint: #5e6a7d;
-  --blue: #0a5cff;
-  --blue-hover: #0049dd;
-  --blue-soft: #e3ecff;
+  --ground: #0a1120;
+  --raised: #111b2e;
+  --tint: #0d1628;
+  --hover: #1a2740;
+  --line: #1f2d47;
+  --line-strong: #3a4c6c;
+  --text: #eef3fb;
+  --muted: #b4c1d6;
+  --faint: #8d9cb5;
+  --blue: #1c63ff;
+  --blue-hover: #0f52e6;
+  --blue-soft: #14294f;
+  --link: #82adff;        /* blue as text; --blue is for filled buttons */
+  --link-hover: #aecaff;
+  --up: #0a8549;          /* fills under white text */
+  --down: #cc3226;
   --navy: #061533;
-  --ok: #077a42;
-  --ok-soft: #dff5e8;
-  --caution: #a34700;
-  --caution-soft: #fff0dc;
-  --danger: #cf2a1d;
-  --danger-soft: #fde8e5;
+  --ok: #3fce8b;
+  --ok-soft: #0d3324;
+  --caution: #ffb55e;
+  --caution-soft: #38270f;
+  --danger: #ff8074;
+  --danger-soft: #42191a;
 }
 
 @theme inline {
@@ -38,6 +39,10 @@
   --color-blue: var(--blue);
   --color-blue-hover: var(--blue-hover);
   --color-blue-soft: var(--blue-soft);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-up: var(--up);
+  --color-down: var(--down);
   --color-navy: var(--navy);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
@@ -51,7 +56,7 @@
 
 html {
   background: var(--ground);
-  color-scheme: light;
+  color-scheme: dark;
   scroll-behavior: smooth;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -70,7 +75,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -172,7 +177,7 @@ input {
 select.field {
   appearance: none;
   padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235e6a7d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238d9cb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
 }
@@ -202,7 +207,7 @@ select.field {
 .pick[aria-pressed="true"] {
   border-color: var(--blue);
   background: var(--blue-soft);
-  color: var(--blue-hover);
+  color: var(--link-hover);
 }
 .pick.big {
   border-radius: 12px;
@@ -210,8 +215,8 @@ select.field {
   font-size: 0.95rem;
 }
 .pick.big[aria-pressed="true"] {
-  border-color: var(--navy);
-  background: var(--navy);
+  border-color: var(--blue);
+  background: var(--blue);
   color: #fff;
 }
 
@@ -236,7 +241,7 @@ select.field {
 }
 .nav-link[aria-current="page"] {
   background: var(--blue-soft);
-  color: var(--blue-hover);
+  color: var(--link-hover);
   font-weight: 600;
 }
 
@@ -263,7 +268,7 @@ select.field {
   outline-color: #fff;
 }
 
-/* Home page: navy lit from below, behind the challenge chart */
+/* Navy lit from below: the top of the home page, and behind the challenge charts */
 .dawn {
   background: radial-gradient(75% 85% at 62% 108%, #1766ff 0%, #0a3fb4 34%, #08225c 64%, var(--navy) 100%);
   color: #fff;
@@ -276,25 +281,6 @@ select.field {
 .challenge svg path.stroke-none {
   fill: rgb(3 16 43 / 0.42);
 }
-/* The chart draws itself once; the result appears when the last candle crosses the target */
-@keyframes draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-@keyframes passed {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-  }
-}
-.draws .draw {
-  animation: draw 2.2s cubic-bezier(0.3, 0.6, 0.2, 1) 150ms backwards;
-}
-.passed {
-  animation: passed 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 1.9s backwards;
-}
-
 /* Questions */
 .ask summary {
   display: flex;
@@ -312,7 +298,7 @@ select.field {
   display: none;
 }
 .ask summary:hover {
-  color: var(--blue);
+  color: var(--link);
 }
 .ask summary svg {
   flex: none;

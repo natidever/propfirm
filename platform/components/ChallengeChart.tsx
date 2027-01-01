@@ -16,7 +16,7 @@ function Equity({ days, daily, top, range, lines, label, className, children }: 
     <figure className={`challenge relative w-full ${className}`} role="img" aria-label={label}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
         {lines.map((l) => <path key={l.text} d={`M0 ${y(l.at)}H100`} className={l.look} strokeDasharray="6 6" />)}
-        <g className="draw">
+        <g>
           <path d={`${stairs}V100H0Z`} className="stroke-none" />
           <path d={stairs} className="stroke-[#8db8ff]" />
           {ends.map((end, i) => {
@@ -38,15 +38,15 @@ function Equity({ days, daily, top, range, lines, label, className, children }: 
 const Result = ({ shape, children }: { shape: string; children: string }) => <><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d={shape} /></svg>{children}</>;
 
 /** The challenge as a chart: equity climbs over the daily limit to the target. */
-export function ChallengeChart({ target, daily, overall, still }: { target: number; daily: number; overall: number; still?: boolean }) {
+export function ChallengeChart({ target, daily, overall }: { target: number; daily: number; overall: number }) {
   return (
-    <Equity days={PASS} daily={daily} top={10} range={20} className={`h-[clamp(250px,42vh,420px)] short:h-[330px] ${still ? "" : "draws"}`}
+    <Equity days={PASS} daily={daily} top={10} range={20} className="h-[clamp(250px,42vh,420px)]"
       lines={[{ at: target, text: "target", look: "stroke-white/70" }, { at: 0, text: "start", look: "stroke-white/30" }, { at: -overall, text: "overall", look: "stroke-white/70" }]}
       label={`Example account: equity rises from the start to the ${target}% profit target and stays above the ${daily}% daily and ${overall}% overall loss limits.`}>
       {(y) => (
         <div className="absolute inset-0 mx-auto max-w-[1240px] text-[0.82rem] font-semibold sm:text-[0.88rem] [&>span]:absolute">
           <span className="left-4 -translate-y-full pb-1.5 sm:left-8" style={{ top: `${y(target)}%` }}>Profit target +{target}%</span>
-          <span className={`${still ? "" : "passed"} right-4 flex -translate-y-full items-center gap-2 pb-2 text-[0.95rem] sm:right-8`} style={{ top: `${y(target)}%` }}><Result shape="m4.5 12.5 5 5L19.5 7">Step passed</Result></span>
+          <span className="right-4 flex -translate-y-full items-center gap-2 pb-2 text-[0.95rem] sm:right-8" style={{ top: `${y(target)}%` }}><Result shape="m4.5 12.5 5 5L19.5 7">Step passed</Result></span>
           <span className="right-4 -translate-y-full pb-1 sm:right-8" style={{ top: `${y(0)}%` }}>Start</span>
           <span className="right-4 max-w-[150px] pt-2 text-right text-[#c3d9ff] sm:right-8 sm:max-w-none" style={{ top: `${y(-0.6)}%` }}>Daily loss limit, {daily}% below each day’s start</span>
           <span className="left-4 -translate-y-full pb-1.5 sm:left-8" style={{ top: `${y(-overall)}%` }}>Overall loss limit -{overall}%</span>

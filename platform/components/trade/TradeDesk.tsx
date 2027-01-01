@@ -78,12 +78,12 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
     if (!state) return [];
     const at = <T extends { symbol: string }>(list: T[]) => list.filter((x) => x.symbol === view.symbol);
     const stops = (x: { sl: number | null; tp: number | null; ticket: number }) => [
-      ...(x.sl ? [{ price: x.sl, label: `Stop loss ${x.ticket}`, color: "#cf2a1d" }] : []),
-      ...(x.tp ? [{ price: x.tp, label: `Take profit ${x.ticket}`, color: "#077a42" }] : []),
+      ...(x.sl ? [{ price: x.sl, label: `Stop loss ${x.ticket}`, color: "#e5483b" }] : []),
+      ...(x.tp ? [{ price: x.tp, label: `Take profit ${x.ticket}`, color: "#0f9d58" }] : []),
     ];
     return [
-      ...at(state.positions).flatMap((p) => [{ price: p.open_price, label: `${sideName(p.side)} ${p.lots.toFixed(2)}`, color: "#0a5cff" }, ...stops(p)]),
-      ...at(state.orders).flatMap((o) => [{ price: o.price, label: `${sideName(o.side)} ${o.kind} ${o.lots.toFixed(2)}`, color: "#a34700" }, ...stops(o)]),
+      ...at(state.positions).flatMap((p) => [{ price: p.open_price, label: `${sideName(p.side)} ${p.lots.toFixed(2)}`, color: "#2f74ff" }, ...stops(p)]),
+      ...at(state.orders).flatMap((o) => [{ price: o.price, label: `${sideName(o.side)} ${o.kind} ${o.lots.toFixed(2)}`, color: "#c96a12" }, ...stops(o)]),
     ];
   }, [state, view.symbol]);
 
@@ -95,10 +95,10 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
   const pick = (symbol: string) => setView((v) => ({ ...v, symbol }));
 
   return (
-    <div className="flex min-h-dvh flex-col gap-2 bg-raised p-2 lg:h-dvh">
+    <div className="flex min-h-dvh flex-col gap-2 bg-[#050a14] p-2 lg:h-dvh">
       <header className={`${PANEL} flex flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3`}>
         <div className="mr-auto">
-          <Link href={`/account/${id}`} className="text-[0.8rem] font-semibold text-blue hover:text-blue-hover">← Account</Link>
+          <Link href={`/account/${id}`} className="text-[0.8rem] font-semibold text-link hover:text-link-hover">← Account</Link>
           <h1 className="text-[1.05rem] font-semibold tracking-[-0.015em]">{name} · {a.funded ? "Funded" : `Step ${a.phase} of ${steps}`}</h1>
         </div>
         <Stat label="Balance" value={cash(a.balance)} />
@@ -155,7 +155,7 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
       </main>
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4">
-        {note && <p className={`toast rounded-[10px] px-4 py-2.5 text-[0.9rem] font-semibold text-white shadow-[0_12px_32px_rgb(6_21_51/0.25)] ${note.bad ? "bg-danger" : "bg-navy"}`}>{note.text}</p>}
+        {note && <p className={`toast rounded-[10px] px-4 py-2.5 text-[0.9rem] font-semibold text-white shadow-[0_12px_32px_rgb(6_21_51/0.25)] ${note.bad ? "bg-down" : "bg-blue"}`}>{note.text}</p>}
       </div>
     </div>
   );

@@ -14,7 +14,7 @@ function AccountCard({ a, settings }: { a: Account; settings: Settings }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[1.15rem] font-semibold tracking-[-0.015em]"><Link href={`/account/${a.id}`} className="hover:text-blue">{nameOf(a)}</Link> <span className="ml-1 text-[0.88rem] font-normal text-faint">{codeOf(a.id)}</span></h3>
+          <h3 className="text-[1.15rem] font-semibold tracking-[-0.015em]"><Link href={`/account/${a.id}`} className="hover:text-link">{nameOf(a)}</Link> <span className="ml-1 text-[0.88rem] font-normal text-faint">{codeOf(a.id)}</span></h3>
           <p className="text-[0.88rem] text-muted">{stageOf(a)}</p>
         </div>
         <StatusBadge a={a} />
@@ -81,7 +81,7 @@ export default async function Dashboard() {
       {!accounts.length && <FirstVisit price={usd(Math.min(...offers.map((o) => o.price)))} />}
       {accounts.length > 0 && (
         <Section title="My accounts">
-          {open.length ? open.map((a) => <AccountCard key={a.id} a={a} settings={settings} />) : <Empty>You have no open accounts. <Link href="/challenge" className="font-semibold text-blue hover:text-blue-hover">Start a new challenge</Link></Empty>}
+          {open.length ? open.map((a) => <AccountCard key={a.id} a={a} settings={settings} />) : <Empty>You have no open accounts. <Link href="/challenge" className="font-semibold text-link hover:text-link-hover">Start a new challenge</Link></Empty>}
         </Section>
       )}
       {done.length > 0 && <Section title="Finished accounts">{done.map((a) => <AccountCard key={a.id} a={a} settings={settings} />)}</Section>}

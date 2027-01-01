@@ -58,7 +58,7 @@ export function OrderTicket({ quote, free, disabled, act }: { quote: Quote; free
       <div className="grid grid-cols-2 gap-2">
         {([-1, 1] as const).map((s) => (
           <button key={s} type="button" disabled={disabled || !quote.live} onClick={() => send(s)}
-            className={`cursor-pointer rounded-[10px] px-3 py-2.5 text-left text-white disabled:cursor-not-allowed disabled:opacity-40 ${s === 1 ? "bg-ok hover:brightness-110" : "bg-danger hover:brightness-110"}`}>
+            className={`cursor-pointer rounded-[10px] px-3 py-2.5 text-left text-white disabled:cursor-not-allowed disabled:opacity-40 ${s === 1 ? "bg-up hover:brightness-110" : "bg-down hover:brightness-110"}`}>
             <span className="block text-[0.8rem] font-medium">{sideName(s)}{kind !== "market" && ` ${kind}`}</span>
             <span className="block text-[1.05rem] font-semibold">{kind === "market" ? closePrice(-s, quote).toFixed(quote.digits) : optional(price)?.toFixed(quote.digits) ?? "Set a price"}</span>
           </button>

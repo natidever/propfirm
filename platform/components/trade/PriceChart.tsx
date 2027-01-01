@@ -7,7 +7,7 @@ import { PERIODS, rpc, type Bar } from "@/lib/trading";
 export type Line = { price: number; label: string; color: string };
 type Lib = typeof import("klinecharts");
 
-const UP = "#0b9a55", DOWN = "#e03a2d", LINE = "#edf0f4", FAINT = "#5e6a7d";
+const UP = "#0b9a55", DOWN = "#e03a2d", LINE = "#1a2539", FAINT = "#8d9cb5";
 const FONT = "ui-sans-serif, system-ui, sans-serif";
 const INDICATORS = [
   { name: "MA", label: "Moving average", main: true }, { name: "EMA", label: "EMA", main: true }, { name: "BOLL", label: "Bollinger bands", main: true },
@@ -66,7 +66,8 @@ export function PriceChart({ symbol, digits, minutes, pickMinutes, bars, lines }
           indicator: { tooltip: { title: { family: FONT }, legend: { family: FONT } } },
           xAxis: { axisLine: { color: LINE }, tickLine: { show: false }, tickText: { color: FAINT, family: FONT } },
           yAxis: { axisLine: { color: LINE }, tickLine: { show: false }, tickText: { color: FAINT, family: FONT } },
-          separator: { color: "#c9d1dc" },
+          separator: { color: "#3a4c6c" },
+          crosshair: { horizontal: { line: { color: FAINT }, text: { backgroundColor: "#3a4c6c", borderColor: "#3a4c6c", family: FONT } }, vertical: { line: { color: FAINT }, text: { backgroundColor: "#3a4c6c", borderColor: "#3a4c6c", family: FONT } } },
         },
       });
       if (!made) return;
@@ -126,7 +127,7 @@ export function PriceChart({ symbol, digits, minutes, pickMinutes, bars, lines }
     <div className="relative flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-1.5">
         <div role="group" aria-label="Chart period" className="flex gap-1">
-          {PERIODS.map((p) => <button key={p.minutes} type="button" aria-pressed={minutes === p.minutes} onClick={() => pickMinutes(p.minutes)} className={`cursor-pointer rounded-[8px] px-2.5 py-1.5 text-[0.8rem] font-semibold ${minutes === p.minutes ? "bg-blue-soft text-blue-hover" : "text-muted hover:text-text"}`}>{p.label}</button>)}
+          {PERIODS.map((p) => <button key={p.minutes} type="button" aria-pressed={minutes === p.minutes} onClick={() => pickMinutes(p.minutes)} className={`cursor-pointer rounded-[8px] px-2.5 py-1.5 text-[0.8rem] font-semibold ${minutes === p.minutes ? "bg-blue-soft text-link" : "text-muted hover:text-text"}`}>{p.label}</button>)}
         </div>
         <Menu label={indicators.length ? `Indicators (${indicators.length})` : "Indicators"}>
           {INDICATORS.map((i) => (

@@ -26,7 +26,7 @@ export async function AuthShell({ title, next, children }: { title: string; next
       </div>
       <div className="dawn hidden flex-col justify-between gap-10 overflow-hidden pt-16 lg:flex">
         <p className="px-8 text-[clamp(2rem,3.2vw,3rem)] leading-[1.08] font-semibold tracking-[-0.035em]">Trade Your Strategy.<br />Prove Your Skills.<br />Earn Your Rewards.</p>
-        <ChallengeChart still target={plans.find((p) => p.targets.length === 1)?.targets[0] ?? 8} daily={settings.daily} overall={settings.overall} />
+        <ChallengeChart target={plans.find((p) => p.targets.length === 1)?.targets[0] ?? 8} daily={settings.daily} overall={settings.overall} />
       </div>
     </main>
   );

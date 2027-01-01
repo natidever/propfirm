@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <AuthShell title={TITLE[mode]} next={next}>
         {sp.error && <p className="text-[0.9rem] text-caution">That link has expired or was already used.</p>}
         <LoginForm key={mode} mode={mode} next={next} countries={mode === "signup" ? COUNTRIES : []} />
-        <p className="flex justify-between text-[0.85rem] font-semibold text-blue">
+        <p className="flex justify-between text-[0.85rem] font-semibold text-link">
           {mode === "signin" ? <Link href={`/login?mode=signup&${keep}`}>Create an account</Link> : <Link href={`/login?${keep}`}>Sign in instead</Link>}
           {mode === "signin" && <Link href="/login?mode=reset">Forgot password?</Link>}
         </p>

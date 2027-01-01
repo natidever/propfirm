@@ -48,7 +48,7 @@ export default async function RulesPage() {
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
             {steps.map(([time, title, text], i) => (
               <li key={title} className="relative md:pr-12">
-                <p className={`flex h-12 items-center rounded-[12px] px-4 font-semibold text-white md:-mr-12 md:rounded-none ${["bg-blue md:rounded-l-[12px]", "bg-[#0a3fb4]", "bg-navy md:mr-[-48px] md:rounded-r-[12px]"][i]}`}>{time}</p>
+                <p className={`flex h-12 items-center rounded-[12px] px-4 font-semibold text-white md:-mr-12 md:rounded-none ${["bg-blue md:rounded-l-[12px]", "bg-[#0a3fb4]", "bg-[#08296b] md:mr-[-48px] md:rounded-r-[12px]"][i]}`}>{time}</p>
                 <h2 className="mt-6 text-[1.4rem] font-semibold tracking-[-0.02em]">{title}</h2>
                 <p className="mt-2 max-w-[38ch] leading-relaxed text-muted">{text}</p>
               </li>

@@ -72,8 +72,8 @@ export function Gauge({ label, value, share, color, hint }: { label: string; val
     </div>
   );
 }
-/** Dark while there is room, then amber, then red. */
-export const roomColor = (share: number) => (share < 0.25 ? "bg-danger" : share < 0.5 ? "bg-caution" : "bg-navy");
+/** Blue while there is room, then amber, then red. */
+export const roomColor = (share: number) => (share < 0.25 ? "bg-danger" : share < 0.5 ? "bg-caution" : "bg-link");
 
 export function Field({ label, className = "min-w-[180px] flex-1", ...input }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (

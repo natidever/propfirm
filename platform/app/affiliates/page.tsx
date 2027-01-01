@@ -20,7 +20,7 @@ export default async function AffiliatesPage() {
         <div className="mx-auto max-w-[1176px]">
           <h1 className={`${H2} max-w-[18ch]`}>Earn {s.invite_percent}% of every challenge your friends buy</h1>
           <p className="mt-5 max-w-[56ch] text-[1.05rem] leading-relaxed text-white/90">Share your link with other traders. You earn from their first challenge and from every one after it.</p>
-          <Link href={me ? "/invite" : "/login?mode=signup"} className="btn btn-lg mt-8 bg-white text-navy hover:bg-blue-soft">{me ? "See my link" : "Get my link"}</Link>
+          <Link href={me ? "/invite" : "/login?mode=signup"} className="btn btn-lg mt-8 bg-white text-navy hover:bg-[#dbe7ff]">{me ? "See my link" : "Get my link"}</Link>
         </div>
       </section>
       <section className="px-4 py-16 sm:px-8 sm:py-24">

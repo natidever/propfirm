@@ -31,7 +31,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Link href={mine ? "/dashboard" : "/staff"} className="text-[0.88rem] font-semibold text-blue hover:text-blue-hover">← {mine ? "My accounts" : "Staff"}</Link>
+            <Link href={mine ? "/dashboard" : "/staff"} className="text-[0.88rem] font-semibold text-link hover:text-link-hover">← {mine ? "My accounts" : "Staff"}</Link>
             <div className="mt-2 flex flex-wrap items-center gap-3"><h1 className="text-[1.75rem] font-semibold tracking-[-0.025em]">{nameOf(a)}</h1><StatusBadge a={a} /></div>
             <p className="mt-1 text-[0.92rem] text-muted">{stageOf(a)}, {codeOf(a.id)}{a.started_at && `, started ${when(a.started_at)}`}</p>
           </div>
