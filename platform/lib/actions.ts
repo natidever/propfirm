@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 
-export type Fn = "buy" | "request_payout" | "staff_start" | "staff_refuse" | "staff_identity" | "staff_pay" | "staff_refuse_payout" | "staff_code" | "pay_activation" | "staff_activation" | "staff_grow" | "request_invite_payout" | "staff_invite_payout" | "staff_stop_code";
+export type Fn = "buy" | "request_payout" | "staff_start" | "staff_refuse" | "staff_identity" | "staff_pay" | "staff_refuse_payout" | "staff_code" | "pay_activation" | "staff_activation" | "staff_grow" | "staff_news" | "staff_remove_news" | "request_invite_payout" | "staff_invite_payout" | "staff_stop_code";
 export type Result = { error?: string; done?: boolean } | null;
 
 /** Calls a database function with the form's fields. The database checks who may do what. */

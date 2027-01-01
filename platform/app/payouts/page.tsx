@@ -5,6 +5,7 @@ import { Badge, Card, Empty, Facts, Field, PAYOUT_STATUS, Section, Shell } from 
 import { getOffer, requireMe, rows, type Account, type Payout } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { WALLET_FORMAT } from "@/lib/wallets";
 
 export const metadata: Metadata = { title: "Payouts" };
 
@@ -27,7 +28,7 @@ export default async function PayoutsPage() {
             <Card key={a.id}>
               <h3 className="text-[1.15rem] font-semibold tracking-[-0.015em]">{nameOf(a)} <span className="ml-1 text-[0.88rem] font-normal text-faint">{codeOf(a.id)}</span></h3>
               <Facts items={[["Balance", usd(a.balance!)], ["Your share now", usd(Math.round(above * a.rules.share) / 100)], ["Smallest payout", usd(a.rules.min_payout)], ["Trading days", a.traded_days]]} />
-              <ActionForm fn="request_payout" args={{ p_account: a.id }} label="Request payout"><Field label="Your crypto wallet address" name="p_wallet" minLength={10} /></ActionForm>
+              <ActionForm fn="request_payout" args={{ p_account: a.id }} label="Request payout"><Field label="Your USDT wallet, on Tron or BNB Chain" name="p_wallet" {...WALLET_FORMAT} /></ActionForm>
             </Card>
           );
         })}

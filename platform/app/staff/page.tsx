@@ -5,11 +5,18 @@ import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import { Card, Empty, EventList, Facts, Field, Section, Shell } from "@/components/ui";
 import { countryName } from "@/lib/countries";
-import { getOffer, requireMe, rows, type Account, type Code, type Event, type InvitePayout, type Payout } from "@/lib/data";
+import { getNews, getOffer, requireMe, rows, type Account, type Code, type Event, type InvitePayout, type NewsTrade, type Payout } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { networkOf, TX_FORMAT, txLink } from "@/lib/wallets";
 
 export const metadata: Metadata = { title: "Staff" };
+
+/** A payment, with a link to see it on its network. */
+function Tx({ id }: { id: string | null }) {
+  const link = id && txLink(id);
+  return link ? <a href={link} target="_blank" rel="noreferrer" className="break-all text-blue hover:text-blue-hover">{id}</a> : id;
+}
 
 function Row({ a, facts, children }: { a: Account; facts: [string, ReactNode][]; children: ReactNode }) {
   return (
@@ -32,12 +39,14 @@ export default async function StaffPage() {
   const me = await requireMe();
   if (!me.is_staff) notFound();
   const [db, { settings }] = await Promise.all([createClient(), getOffer()]);
-  const [open, payouts, events, codes, invites] = await Promise.all([
+  const [open, payouts, events, codes, invites, news, newsTrades] = await Promise.all([
     rows<Account>(db.from("account_list").select("*").in("status", ["payment", "passed", "active"]).order("created_at")),
     rows<Payout>(db.from("payout_list").select("*").eq("status", "requested").order("created_at")),
     rows<Event>(db.from("events").select("*").order("id", { ascending: false }).limit(50)),
     rows<Code>(db.from("code_list").select("*").order("stopped").order("created_at", { ascending: false })),
     rows<InvitePayout>(db.from("invite_payout_list").select("*").eq("status", "requested").order("created_at")),
+    getNews(),
+    rows<NewsTrade>(db.from("news_trades").select("*").order("at")),
   ]);
   const by = (status: Account["status"]) => open.filter((a) => a.status === status);
   const fees = by("passed").filter((a) => a.activation_tx && !a.activation_paid);
@@ -49,7 +58,7 @@ export default async function StaffPage() {
       <h1 className="text-[1.75rem] font-semibold tracking-[-0.025em]">Staff</h1>
       <Section title={`Payments to check (${by("payment").length})`}>
         {by("payment").map((a) => (
-          <Row key={a.id} a={a} facts={[["Should have paid", usd(a.price)], ["Transaction", a.tx], ["Type", a.retry_of ? "Discounted retry" : a.activation !== null ? "Pay After Pass, entry fee" : "New"]]}>
+          <Row key={a.id} a={a} facts={[["Should have paid", usd(a.price)], ["Transaction", <Tx key="tx" id={a.tx} />], ["Type", a.retry_of ? "Discounted retry" : a.activation !== null ? "Pay After Pass, entry fee" : "New"]]}>
             <ActionForm fn="staff_start" args={{ p_account: a.id }} label="Payment received, start account" />
           </Row>
         ))}
@@ -58,7 +67,7 @@ export default async function StaffPage() {
       {fees.length > 0 && (
         <Section title={`Activation fees to check (${fees.length})`}>
           {fees.map((a) => (
-            <Row key={a.id} a={a} facts={[["Should have paid", usd(a.activation!)], ["Transaction", a.activation_tx]]}>
+            <Row key={a.id} a={a} facts={[["Should have paid", usd(a.activation!)], ["Transaction", <Tx key="tx" id={a.activation_tx} />]]}>
               <div className="flex flex-wrap gap-3">
                 <ActionForm fn="staff_activation" args={{ p_account: a.id, p_ok: "true" }} label="Fee received" />
                 <ActionForm fn="staff_activation" args={{ p_account: a.id, p_ok: "false" }} label="Not found, ask again" tone="outline" />
@@ -81,9 +90,15 @@ export default async function StaffPage() {
         {payouts.map((p) => (
           <Card key={p.id}>
             <h3 className="text-[1.05rem] font-semibold tracking-[-0.01em]">{p.full_name} · {usd(p.amount)}</h3>
-            <Facts items={[["Account", usd(p.size)], ["Account status", p.account_status], ["Profit taken out", usd(p.profit)], ["Pay to wallet", p.wallet], ["Requested", when(p.created_at)]]} />
+            <Facts items={[["Account", usd(p.size)], ["Account status", p.account_status], ["Profit taken out", usd(p.profit)], ["Pay USDT to", p.wallet], ["Network", networkOf(p.wallet)], ["Requested", when(p.created_at)]]} />
             <Link href={`/trade/${p.account}`} className="inline-block text-[0.9rem] font-semibold text-blue hover:text-blue-hover">Check this trader’s trades first</Link>
-            <ActionForm fn="staff_pay" args={{ p_payout: p.id }} label="Mark as paid"><Field label="Transaction ID" name="p_tx" minLength={10} /></ActionForm>
+            {newsTrades.some((n) => n.account === p.account) ? (
+              <div className="rounded-[12px] bg-danger-soft px-4 py-3 text-[0.9rem] text-danger">
+                <p className="font-semibold">Traded within {settings.news_minutes} minutes of big news. Your rule is to refuse the whole payout.</p>
+                <ul className="mt-2 space-y-1">{newsTrades.filter((n) => n.account === p.account).map((n) => <li key={`${n.ticket} ${n.did} ${n.news_at} ${n.title}`}>{n.did} {n.symbol} {when(n.at)}, trade {n.ticket}. {n.title} was {when(n.news_at)}.</li>)}</ul>
+              </div>
+            ) : <p className="text-[0.9rem] text-muted">No trades were found near listed news.</p>}
+            <ActionForm fn="staff_pay" args={{ p_payout: p.id }} label="Mark as paid"><Field label="Transaction ID" name="p_tx" {...TX_FORMAT} /></ActionForm>
             <ActionForm fn="staff_refuse_payout" args={{ p_payout: p.id }} label="Refuse payout" tone="danger"><Field label="Reason, shown to the trader" name="p_reason" /></ActionForm>
           </Card>
         ))}
@@ -94,8 +109,8 @@ export default async function StaffPage() {
           {invites.map((p) => (
             <Card key={p.id}>
               <div><h3 className="text-[1.05rem] font-semibold tracking-[-0.01em]">{p.full_name} · {usd(p.amount)}</h3><p className="text-[0.85rem] break-words text-muted">{p.email}</p></div>
-              <Facts items={[["People invited", p.friends], ["Identity", p.identity_ok ? "Checked" : "Not checked"], ["Pay to wallet", p.wallet], ["Requested", when(p.created_at)]]} />
-              <ActionForm fn="staff_invite_payout" args={{ p_payout: p.id }} label="Mark as paid"><Field label="Transaction ID" name="p_tx" minLength={10} /></ActionForm>
+              <Facts items={[["People invited", p.friends], ["Identity", p.identity_ok ? "Checked" : "Not checked"], ["Pay USDT to", p.wallet], ["Network", networkOf(p.wallet)], ["Requested", when(p.created_at)]]} />
+              <ActionForm fn="staff_invite_payout" args={{ p_payout: p.id }} label="Mark as paid"><Field label="Transaction ID" name="p_tx" {...TX_FORMAT} /></ActionForm>
               <ActionForm fn="staff_invite_payout" args={{ p_payout: p.id }} label="Refuse" tone="danger"><Field label="Reason, shown to the trader" name="p_reason" /></ActionForm>
             </Card>
           ))}
@@ -118,6 +133,17 @@ export default async function StaffPage() {
           </Row>
         ))}
         {!by("active").length && <Empty>No accounts are trading.</Empty>}
+      </Section>
+      <Section title="Big news">
+        <Card>
+          <p className="text-[0.92rem] text-muted">This week’s big news is added automatically. Add any that is missing. Times are UTC.</p>
+          <ActionForm fn="staff_news" label="Add news">
+            <Field label="Date and time, UTC" name="p_at" type="datetime-local" />
+            <Field label="Currency, like USD" name="p_currency" pattern="[A-Za-z]{3}" maxLength={3} autoComplete="off" />
+            <Field label="Name, like Interest rate decision" name="p_title" minLength={2} maxLength={120} autoComplete="off" />
+          </ActionForm>
+          {news.length > 0 && <ul className="divide-y divide-line text-[0.92rem]">{news.map((n) => <li key={n.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5"><span className="w-[190px] text-faint">{when(n.at)}</span><b className="w-10 font-semibold">{n.currency}</b><span className="mr-auto">{n.title}</span>{n.by_staff && <ActionForm fn="staff_remove_news" args={{ p_id: String(n.id) }} label="Remove" tone="outline" />}</li>)}</ul>}
+        </Card>
       </Section>
       <Section title="Promo codes">
         <Card>

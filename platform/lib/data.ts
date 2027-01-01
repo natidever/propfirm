@@ -5,7 +5,8 @@ import type { Trade } from "./results";
 import { createClient } from "./supabase/server";
 
 export type Settings = {
-  pay_to: string; demo_pay: boolean; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
+  /** USDT wallets: on Tron, and on BNB Chain. */
+  pay_to: string; pay_to_bnb: string; news_minutes: number; demo_pay: boolean; demo_prices: boolean; daily: number; overall: number; leverage: number; min_days: number; limit_days: number | null; share: number; buffer: number;
   first_payout_days: number; first_payout_traded: number; payout_days: number; min_payout: number; retry_discount: number; replace_discount: number; max_total: number;
   grow_percent: number; grow_profit: number; grow_months: number; grow_payouts: number; invite_percent: number; min_invite_payout: number;
 };
@@ -28,6 +29,9 @@ export type Payout = {
   reason: string | null; created_at: string; decided_at: string | null; email: string; full_name: string; account_status: string;
 };
 export type InvitePayout = { id: string; amount: number; wallet: string; status: Payout["status"]; tx: string | null; reason: string | null; created_at: string; email: string; full_name: string; identity_ok: boolean; friends: number };
+export type News = { id: number; at: string; currency: string; title: string; by_staff: boolean };
+/** A funded trade opened or closed too near big news. */
+export type NewsTrade = { account: string; ticket: number; symbol: string; did: "Opened" | "Closed"; at: string; news_at: string; title: string };
 export type Code = { code: string; percent: number; max_uses: number | null; ends_on: string | null; stopped: boolean; used: number; sales: number };
 export type Event = { id: number; what: string; at: string; trader: string };
 
@@ -47,6 +51,12 @@ export async function getOffer() {
     rows<Later>(db.from("later_offers").select("*").order("size")),
   ]);
   return { settings, plans, offers, later };
+}
+
+/** Big news that is still ahead or only just happened. */
+export async function getNews(): Promise<News[]> {
+  const db = await createClient();
+  return rows<News>(db.from("news").select("*").gt("at", new Date(Date.now() - 3600_000).toISOString()).order("at").limit(50));
 }
 
 /** Every closed trade on these accounts, newest first. The database sends at most 1,000 rows at a time. */

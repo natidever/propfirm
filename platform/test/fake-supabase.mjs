@@ -39,7 +39,7 @@ export async function startFake(port) {
       let where = "true", order = "";
       for (const [k, v] of url.searchParams) {
         if (k === "order") order = " order by " + v.split(",").map((o) => `${name(o.split(".")[0])}${o.endsWith(".desc") ? " desc" : ""}`).join(", ");
-        else if (!["select", "limit", "offset"].includes(k)) where += v === "not.is.null" ? ` and ${name(k)} is not null` : v.startsWith("like.") ? ` and ${name(k)} like ${lit(v.slice(5))}` : v.startsWith("in.") ? ` and ${name(k)} in (${v.slice(4, -1).split(",").map(lit).join(",")})` : ` and ${name(k)} = ${lit(v.replace(/^eq\./, ""))}`;
+        else if (!["select", "limit", "offset"].includes(k)) where += v === "not.is.null" ? ` and ${name(k)} is not null` : v.startsWith("like.") ? ` and ${name(k)} like ${lit(v.slice(5))}` : v.startsWith("gt.") ? ` and ${name(k)} > ${lit(v.slice(3))}` : v.startsWith("in.") ? ` and ${name(k)} in (${v.slice(4, -1).split(",").map(lit).join(",")})` : ` and ${name(k)} = ${lit(v.replace(/^eq\./, ""))}`;
       }
       const account = url.searchParams.get("select")?.includes("accounts(") ? ", (select to_json(a) from public.accounts a where a.id = t.account) accounts" : "";
       const limit = Number(url.searchParams.get("limit")) || 1000;

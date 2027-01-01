@@ -6,6 +6,7 @@ import { Badge, Card, Empty, Facts, Field, PAYOUT_STATUS, Section, Shell } from 
 import { getOffer, requireMe, rows, type InvitePayout } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { WALLET_FORMAT } from "@/lib/wallets";
 
 export const metadata: Metadata = { title: "Invite friends" };
 
@@ -32,7 +33,7 @@ export default async function InvitePage() {
       </div>
       <Section title="Take out your money">
         {waiting ? <Empty>We are checking your last request.</Empty>
-          : i.left >= s.min_invite_payout ? <Card><ActionForm fn="request_invite_payout" label={`Request ${usd(i.left)}`}><Field label="Your crypto wallet address" name="p_wallet" minLength={10} /></ActionForm></Card>
+          : i.left >= s.min_invite_payout ? <Card><ActionForm fn="request_invite_payout" label={`Request ${usd(i.left)}`}><Field label="Your USDT wallet, on Tron or BNB Chain" name="p_wallet" {...WALLET_FORMAT} /></ActionForm></Card>
           : <Empty>You can ask for your money once you have {usd(s.min_invite_payout)}.</Empty>}
         {payouts.map((p) => (
           <Card key={p.id}>

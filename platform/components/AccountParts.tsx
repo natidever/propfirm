@@ -1,7 +1,9 @@
 import { ActionForm } from "@/components/ActionForm";
+import { Wallets } from "@/components/Wallets";
 import { Badge, Field, Gauge, Section, type Tone } from "@/components/ui";
 import type { Account, Settings } from "@/lib/data";
 import { usd, when } from "@/lib/format";
+import { TX_FORMAT } from "@/lib/wallets";
 
 const STATUS: Record<Account["status"], [string, Tone]> = {
   payment: ["Checking your payment", "caution"],
@@ -29,15 +31,15 @@ export function Retry({ a, demoPay }: { a: Account; demoPay: boolean }) {
 }
 
 /** What a passed account still waits for. */
-export function Passed({ a, demoPay, payTo, mine = true }: { a: Account; demoPay: boolean; payTo: string; mine?: boolean }) {
-  const due = a.activation !== null && !a.activation_paid;
+export function Passed({ a, settings, mine = true }: { a: Account; settings: Settings; mine?: boolean }) {
+  const demoPay = settings.demo_pay, due = a.activation !== null && !a.activation_paid;
   return (
     <div className="space-y-4 rounded-[12px] bg-caution-soft px-4 py-4 text-[0.92rem]">
       {due && a.activation_tx && <p>We are checking your activation payment of {usd(a.activation!)}.</p>}
       {due && !a.activation_tx && mine && (
         <ActionForm fn="pay_activation" args={{ p_account: a.id }} label={demoPay ? `Pay ${usd(a.activation!)} (demo)` : "Submit payment"}>
-          <p className="w-full">You passed. Pay the activation fee of <b className="font-semibold">{usd(a.activation!)}</b> to get your funded account. {demoPay ? "No money is taken." : <>Send it in crypto to <span className="font-mono text-[0.85rem] break-all">{payTo}</span></>}</p>
-          {!demoPay && <Field label="Transaction ID of your payment" name="p_tx" minLength={10} />}
+          <p className="w-full">You passed. Pay the activation fee of <b className="font-semibold">{usd(a.activation!)}</b> to get your funded account. {demoPay ? "No money is taken." : "Send it in USDT to one of these wallets."}</p>
+          {!demoPay && <><div className="w-full"><Wallets settings={settings} className="bg-ground" /></div><Field label="Transaction ID of your payment" name="p_tx" {...TX_FORMAT} /></>}
         </ActionForm>
       )}
       {!a.identity_ok && <p>We need to check your identity before funding. Our team will email you.</p>}

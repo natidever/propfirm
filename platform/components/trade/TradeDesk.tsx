@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { News } from "@/lib/data";
 import { cash, signed, usd, when } from "@/lib/format";
 import { pairName, rpc, sideName, type TradingState } from "@/lib/trading";
 import { Gauge, roomColor } from "../ui";
@@ -9,11 +11,11 @@ import { OrderTicket } from "./OrderTicket";
 import { PriceChart, type Line } from "./PriceChart";
 import { TradeTables } from "./TradeTables";
 
-type Props = { id: string; name: string; size: number; steps: number; daily: number; overall: number; minDays: number; demo: boolean; mine: boolean };
+type Props = { id: string; name: string; size: number; steps: number; daily: number; overall: number; minDays: number; demo: boolean; mine: boolean; news: News[]; newsMinutes: number };
 type View = { symbol: string; minutes: number };
-type Snapshot = View & { state: TradingState; before: Record<string, number> };
+type Snapshot = View & { state: TradingState; before: Record<string, number>; now: number };
 
-export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo, mine }: Props) {
+export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo, mine, news, newsMinutes }: Props) {
   const [view, setView] = useState<View>({ symbol: "EURUSD", minutes: 15 });
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [offline, setOffline] = useState(false);
@@ -27,7 +29,7 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
       const state = await rpc<TradingState>("trading_state", { p_account: id, p_symbol: view.symbol, p_minutes: view.minutes });
       if (mineIs < shown.current) return; // a newer answer is already on screen
       shown.current = mineIs;
-      setSnap((old) => ({ ...view, state, before: Object.fromEntries(old?.state.symbols.map((q) => [q.symbol, q.bid]) ?? []) }));
+      setSnap((old) => ({ ...view, state, now: Date.now(), before: Object.fromEntries(old?.state.symbols.map((q) => [q.symbol, q.bid]) ?? []) }));
       setOffline(false);
     } catch {
       setOffline(true);
@@ -46,6 +48,10 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
     document.addEventListener("visibilitychange", back);
     return () => { dead = true; window.clearTimeout(timer); document.removeEventListener("visibilitychange", back); };
   }, [refresh]);
+
+  // News can be added or moved while the screen stays open.
+  const router = useRouter();
+  useEffect(() => { const timer = window.setInterval(() => router.refresh(), 600_000); return () => window.clearInterval(timer); }, [router]);
 
   useEffect(() => {
     if (!note) return;
@@ -85,6 +91,7 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
 
   const a = state.account, quote = state.symbols.find((q) => q.symbol === view.symbol) ?? state.symbols[0]; // a pair can be withdrawn while on screen
   const open = a.equity - a.balance, active = a.status === "active";
+  const near = news.map((n) => ({ ...n, left: (Date.parse(n.at) - snap.now) / 60_000 })).filter((n) => n.left > -newsMinutes && n.left < 60);
   const pick = (symbol: string) => setView((v) => ({ ...v, symbol }));
 
   return (
@@ -111,6 +118,10 @@ export function TradeDesk({ id, name, size, steps, daily, overall, minDays, demo
 
       {demo && <p className="rounded-[10px] bg-caution-soft px-4 py-1.5 text-center text-[0.8rem] font-medium text-caution">Practice prices made by a computer. They do not follow the real market.</p>}
       {(offline || !state.live) && <p role="alert" className="rounded-[10px] bg-danger-soft px-4 py-2 text-center text-[0.85rem] font-semibold text-danger">{offline ? "Connection lost. The numbers below are old. Trying again…" : "There is no live price right now. Trading is paused."}</p>}
+      {active && near.map((n) => {
+        const now = n.left <= newsMinutes, clock = (minutes: number) => new Date(Date.parse(n.at) + minutes * 60_000).toISOString().slice(11, 16);
+        return <p key={n.id} role={now ? "alert" : undefined} className={`rounded-[10px] px-4 py-2 text-center text-[0.85rem] font-semibold ${now ? "bg-danger-soft text-danger" : "bg-caution-soft text-caution"}`}>{n.currency} news at {clock(0)} UTC: {n.title}. Do not open or close {n.currency} trades from {clock(-newsMinutes)} to {clock(newsMinutes)} UTC, or your whole payout can be refused.</p>;
+      })}
       {!active && <p role="alert" className="rounded-[10px] bg-navy px-4 py-3 text-center text-[0.92rem] font-semibold text-white">{a.status === "passed" ? "You passed. We will check your identity, then start your funded account." : `This account has ${a.status}. ${a.reason ?? ""}`}</p>}
 
       <main className="grid min-h-0 flex-1 gap-2 lg:grid-cols-[210px_minmax(0,1fr)_290px] lg:grid-rows-[minmax(0,1fr)_minmax(180px,32%)]">

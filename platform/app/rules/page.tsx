@@ -22,7 +22,7 @@ export default async function RulesPage() {
     ["Trading days", `Trade on at least ${s.min_days} days in each step${s.limit_days ? `, and finish it within ${s.limit_days} days` : ""}.`],
     ["Markets", `Major forex pairs, with leverage up to 1:${s.leverage} and no commission.`],
     ["Holding trades", "You can hold trades overnight and over the weekend."],
-    ["News", "Trading around major news is allowed in the challenge, but not on a funded account."],
+    ["News", `You can trade around news in the challenge. On a funded account, do not open or close a trade from ${s.news_minutes} minutes before to ${s.news_minutes} minutes after big news about either currency of the pair. If you do, we can refuse the whole payout. The trading screen warns you an hour before.`],
     ["Not allowed", "Trading robots, and copying another person’s trades. You can copy between your own accounts."],
     ["Account limit", `Your open accounts can be ${usd(s.max_total)} together at most.`],
     ["Payouts", `For funded accounts only. The first ${s.buffer}% of profit stays in the account, and you get ${s.share}% of the rest. Close your open trades first. The smallest payout is ${usd(s.min_payout)}.`],

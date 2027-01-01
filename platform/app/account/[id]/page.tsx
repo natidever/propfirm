@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { codeOf, Growth, nameOf, Passed, Retry, stageOf, StatusBadge } from "@/components/AccountParts";
 import { Results } from "@/components/Results";
 import { EventList, Gauge, roomColor, Section, Shell } from "@/components/ui";
-import { getOffer, getTrades, requireMe, rows, type Account, type Event } from "@/lib/data";
+import { getNews, getOffer, getTrades, requireMe, rows, type Account, type Event } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { floors } from "@/lib/results";
 import { createClient } from "@/lib/supabase/server";
@@ -14,11 +14,12 @@ export const metadata: Metadata = { title: "Account" };
 export default async function AccountPage({ params, searchParams }: PageProps<"/account/[id]">) {
   const [me, { id }, { month }, db] = await Promise.all([requireMe(), params, searchParams, createClient()]);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [[a], events, trades, { settings }] = await Promise.all([
+  const [[a], events, trades, { settings }, news] = await Promise.all([
     rows<Account>(db.from("account_list").select("*").eq("id", id)),
     rows<Event>(db.from("events").select("*").eq("account", id).order("id", { ascending: false }).limit(50)),
     getTrades([id]),
     getOffer(),
+    getNews(),
   ]);
   if (!a) notFound();
   const mine = a.trader === me.id, active = a.status === "active", started = a.phase > 0;
@@ -38,7 +39,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         </div>
         {a.reason && <p className="rounded-[12px] bg-danger-soft px-4 py-3 text-[0.92rem] text-danger">{a.reason}</p>}
         {a.status === "payment" && <p className="rounded-[12px] bg-caution-soft px-4 py-3 text-[0.92rem] text-caution">We are checking the payment. The account opens after that.</p>}
-        {a.status === "passed" && <Passed a={a} demoPay={settings.demo_pay} payTo={settings.pay_to} mine={mine} />}
+        {a.status === "passed" && <Passed a={a} settings={settings} mine={mine} />}
         {mine && a.retry_price !== null && <Retry a={a} demoPay={settings.demo_pay} />}
         {facts.length > 0 && (
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line lg:flex">
@@ -54,6 +55,12 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
         )}
       </div>
       {a.grow_from && <Growth a={a} settings={settings} />}
+      {active && a.funded && (
+        <Section title="Big news ahead">
+          <p className="max-w-[65ch] text-[0.92rem] text-muted">Do not open or close a trade in these currencies from {settings.news_minutes} minutes before to {settings.news_minutes} minutes after the news. If you do, we can refuse the whole payout.</p>
+          {news.length ? <ul className="divide-y divide-line text-[0.92rem]">{news.map((n) => <li key={n.id} className="flex flex-wrap gap-x-6 py-2.5"><span className="w-[190px] text-faint">{when(n.at)}</span><b className="w-10 font-semibold">{n.currency}</b><span>{n.title}</span></li>)}</ul> : <p className="text-[0.92rem]">No big news is listed for the rest of this week.</p>}
+        </Section>
+      )}
       {started && <Results trades={trades} month={month} path={`/account/${a.id}`} />}
       {events.length > 0 && <Section title="History"><EventList events={events} /></Section>}
     </Shell>
