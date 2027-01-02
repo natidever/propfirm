@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 
-export type Fn = "buy" | "request_payout" | "staff_start" | "staff_refuse" | "staff_identity" | "staff_pay" | "staff_refuse_payout" | "staff_code" | "pay_activation" | "staff_activation" | "staff_grow" | "staff_news" | "staff_remove_news" | "request_invite_payout" | "staff_invite_payout" | "staff_stop_code" | "staff_rules" | "staff_prices" | "send_identity" | "staff_refuse_identity" | "set_name" | "send_message" | "staff_message_done" | "staff_certificates" | "staff_revoke_certificate" | "staff_redo_certificate";
+export type Fn = "buy" | "request_payout" | "staff_start" | "staff_refuse" | "staff_identity" | "staff_pay" | "staff_refuse_payout" | "staff_code" | "pay_activation" | "staff_activation" | "staff_grow" | "staff_news" | "staff_remove_news" | "request_invite_payout" | "staff_invite_payout" | "staff_stop_code" | "staff_rules" | "staff_prices" | "send_identity" | "staff_refuse_identity" | "set_name" | "send_message" | "staff_message_done" | "staff_certificates" | "staff_revoke_certificate" | "staff_redo_certificate" | "apply_partner" | "staff_partner" | "staff_end_partner" | "staff_show_partner" | "staff_benefit" | "staff_partner_levels";
 export type Result = { error?: string; done?: boolean } | null;
 
 /** Calls a database function with the form's fields. The database checks who may do what. Fields named "v:..." are sent together as p_values. */

@@ -11,6 +11,7 @@ export default async function StaffLayout({ children }: LayoutProps<"/staff">) {
         <nav aria-label="Staff pages" className="-mx-1 flex gap-1 overflow-x-auto px-1">
           <NavLink href="/staff" exact>To do</NavLink>
           <NavLink href="/staff/traders">Traders</NavLink>
+          <NavLink href="/staff/partners">Partners</NavLink>
           <NavLink href="/staff/prices">Prices and rules</NavLink>
           <NavLink href="/staff/certificates">Certificates</NavLink>
           <NavLink href="/staff/codes">Codes and news</NavLink>

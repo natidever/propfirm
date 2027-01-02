@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { PDFDocument } from "pdf-lib";
 import { CertificateImage, HEIGHT, WIDTH, type Signer } from "@/components/CertificateImage";
-import { siteUrl, type Certificate } from "@/lib/certificates";
-import { rows } from "@/lib/data";
+import type { Certificate } from "@/lib/certificates";
+import { rows, siteUrl } from "@/lib/data";
 import { FIRM } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 

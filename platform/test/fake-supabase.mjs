@@ -32,7 +32,7 @@ export async function startFake(port) {
     if (path.startsWith("/rest/v1/rpc/")) {
       const args = Object.entries(body).map(([k, v]) => `${name(k)} => ${lit(v)}`).join(", ");
       const fn = `public.${name(path.slice(13))}(${args})`;
-      const [{ v }] = await as(me.sub, fn.startsWith("public.leaderboard(") ? `select coalesce(json_agg(x), '[]') v from ${fn} x` : `select to_json(${fn}) v`);
+      const [{ v }] = await as(me.sub, /^public\.(leaderboard|shown_partners)\(/.test(fn) ? `select coalesce(json_agg(x), '[]') v from ${fn} x` : `select to_json(${fn}) v`);
       return v === null ? [204] : [200, v];
     }
     if (path.startsWith("/rest/v1/")) {

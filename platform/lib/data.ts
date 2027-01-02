@@ -1,4 +1,5 @@
 import "server-only";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Trade } from "./results";
@@ -35,7 +36,17 @@ export type InvitePayout = { id: string; amount: number; wallet: string; status:
 export type News = { id: number; at: string; currency: string; title: string; by_staff: boolean };
 /** A funded trade opened or closed too near big news. */
 export type NewsTrade = { account: string; ticket: number; symbol: string; did: "Opened" | "Closed"; at: string; news_at: string; title: string };
-export type Code = { code: string; percent: number; max_uses: number | null; ends_on: string | null; stopped: boolean; used: number; sales: number };
+export type Code = { code: string; percent: number; max_uses: number | null; ends_on: string | null; stopped: boolean; used: number; sales: number; partner_name: string | null };
+export type PartnerLevel = { level: number; name: string; who: string; needs: number; percent: number; monthly: number; free_size: number; free_monthly: boolean; benefits: string[] };
+export type Partner = { trader: string; status: "applied" | "active" | "refused" | "stopped"; level: number | null; percent: number | null; channel: string; link: string; audience: string; shown: boolean; reason: string | null; applied_at: string };
+export type PartnerRow = Partner & { full_name: string; email: string; country: string | null; identity_ok: boolean; pays: number; paying: number; friends: number; earned: number };
+/** Money or a free challenge a partner should get. `period` is a month, or "once". */
+export type Benefit = { id: number; trader: string; kind: "money" | "account"; period: string; amount: number; status: "due" | "given" | "skipped"; reason: string | null; account: string | null };
+export type BenefitRow = Benefit & { full_name: string; email: string; level: number; channel: string };
+export type InviteReport = {
+  percent: number; paying: number; visits: number; months: { month: string; visits: number; joined: number; purchases: number; earned: number }[];
+  people: { name: string; country: string | null; joined: string; purchases: number; earned: number }[]; codes: { code: string; percent: number; max_uses: number | null; ends_on: string | null; stopped: boolean; used: number }[];
+};
 export type Event = { id: number; what: string; at: string; trader: string };
 
 /** Money in and out of the whole firm. Demo payments are only counted, never added up. */
@@ -43,6 +54,12 @@ export type FirmNumbers = { sales: number; sales_month: number; demo_sales: numb
 export type TraderRow = { id: string; full_name: string; email: string; country: string | null; identity_ok: boolean; created_at: string; paid_in: number; paid_out: number };
 /** A rule staff can change. `key` is the name of a setting. */
 export type RuleField = { key: string; label: string; unit: string; part: string; low: number; high: number; whole: boolean };
+
+/** This website's address, for links that leave it. */
+export async function siteUrl() {
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+}
 
 /** Unwraps a query, so a failed read shows the error page and not an empty list. */
 export async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {

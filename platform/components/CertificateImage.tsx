@@ -33,7 +33,7 @@ function art(c: Certificate, look: Look) {
   return <path d={LOGO} transform={kind === "paid" ? "translate(560 -210) scale(36)" : "translate(520 -130) scale(36)"} fill="none" stroke={look.mark} strokeWidth={kind === "paid" ? 3 : 1.2} strokeLinecap="round" strokeLinejoin="round" opacity={kind === "paid" ? 0.13 : 0.5} />;
 }
 
-function code(text: string, size: number) {
+export function code(text: string, size: number) {
   const q = qrcode(0, "M");
   q.addData(text); q.make();
   const n = q.getModuleCount();

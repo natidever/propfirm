@@ -20,12 +20,13 @@ export default async function CodesPage() {
             <Field label="Discount in %" name="p_percent" type="number" min={1} max={90} />
             <Field label="How many uses (empty: no limit)" name="p_max_uses" type="number" min={1} required={false} />
             <Field label="Last day (empty: no end)" name="p_ends_on" type="date" required={false} />
+            <Field label="Affiliate’s email (empty: our own code)" name="p_partner" type="email" required={false} />
           </ActionForm>
         </Card>
         {codes.map((c) => (
           <Card key={c.code}>
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <Facts items={[["Code", c.code], ["Discount", `${c.percent}%`], ["Used", c.max_uses ? `${c.used} of ${c.max_uses}` : c.used], ["Sales", usd(c.sales)], ["Last day", c.ends_on ?? "No end"]]} />
+              <Facts items={[["Code", c.code], ["Discount", `${c.percent}%`], ["Used", c.max_uses ? `${c.used} of ${c.max_uses}` : c.used], ["Sales", usd(c.sales)], ["Last day", c.ends_on ?? "No end"], ...((c.partner_name ? [["Affiliate", c.partner_name]] : []) as [string, string][])]} />
               {c.stopped ? <span className="text-[0.9rem] text-muted">Stopped</span> : <ActionForm fn="staff_stop_code" args={{ p_code: c.code }} label="Stop" tone="danger" />}
             </div>
           </Card>

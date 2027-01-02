@@ -1,5 +1,4 @@
 import "server-only";
-import { headers } from "next/headers";
 import { rows } from "./data";
 import { createClient } from "./supabase/server";
 
@@ -21,12 +20,6 @@ export async function checkCertificate(id: string): Promise<Checked> {
   const { data, error } = await (await createClient()).rpc("check_certificate", { p_id: id });
   if (error) throw new Error(error.message);
   return data;
-}
-
-/** This website's address, for links that leave it. */
-export async function siteUrl() {
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
 }
 
 export const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import { Card, Empty, EventList, Facts, Field, FIRM, Numbers, Section } from "@/components/ui";
 import { countryName } from "@/lib/countries";
-import { getOffer, requireStaff, rows, type Account, type Event, type FirmNumbers, type InvitePayout, type Message, type NewsTrade, type Payout, type Trader } from "@/lib/data";
+import { getOffer, requireStaff, rows, type Account, type Event, type PartnerRow, type BenefitRow, type FirmNumbers, type InvitePayout, type Message, type NewsTrade, type Payout, type Trader } from "@/lib/data";
 import { usd, when } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { networkOf, TX_FORMAT, txLink } from "@/lib/wallets";
@@ -39,7 +39,7 @@ function Row({ a, facts, children }: { a: Account; facts: [string, ReactNode][];
 export default async function StaffPage() {
   await requireStaff();
   const [db, { settings }] = await Promise.all([createClient(), getOffer()]);
-  const [[n], open, payouts, events, invites, newsTrades, people, messages] = await Promise.all([
+  const [[n], open, payouts, events, invites, newsTrades, people, messages, applied, dues] = await Promise.all([
     rows<FirmNumbers>(db.from("firm_numbers").select("*")),
     rows<Account>(db.from("account_list").select("*").in("status", ["payment", "passed", "active"]).order("created_at")),
     rows<Payout>(db.from("payout_list").select("*").eq("status", "requested").order("created_at")),
@@ -48,13 +48,15 @@ export default async function StaffPage() {
     rows<NewsTrade>(db.from("news_trades").select("*").order("at")),
     rows<Trader>(db.from("traders").select("*").eq("identity_ok", false).not("identity_sent", "is", null).order("identity_sent")),
     rows<Message>(db.from("messages").select("*").eq("done", false).order("at").limit(100)),
+    rows<PartnerRow>(db.from("partner_list").select("*").eq("status", "applied")),
+    rows<BenefitRow>(db.from("benefit_list").select("*").eq("status", "due")),
   ]);
   const by = (status: Account["status"]) => open.filter((a) => a.status === status);
   const fees = by("passed").filter((a) => a.activation_tx && !a.activation_paid);
   const growing = open.filter((a) => a.grow_ready);
   // One line for each person, even with several accounts.
   const missing = [...new Map(open.filter((a) => !a.identity_ok && !people.some((t) => t.id === a.trader) && (a.status === "passed" || (a.status === "active" && a.funded))).map((a) => [a.trader, a])).values()];
-  const waiting = by("payment").length + fees.length + people.length + messages.length + payouts.length + invites.length + growing.length;
+  const waiting = by("payment").length + fees.length + people.length + messages.length + payouts.length + invites.length + growing.length + applied.length + dues.length;
   return (
     <>
       <div className="space-y-3">
@@ -136,6 +138,7 @@ export default async function StaffPage() {
           ))}
         </Section>
       )}
+      {applied.length + dues.length > 0 && <Section title={`Partners (${applied.length + dues.length})`}><p className="text-[0.92rem] text-muted">{applied.length} {applied.length === 1 ? "application" : "applications"} to read, and {dues.length} {dues.length === 1 ? "benefit" : "benefits"} to approve. <Link href="/staff/partners" className="font-semibold text-link hover:text-link-hover">Open partners</Link></p></Section>}
       {growing.length > 0 && (
         <Section title={`Ready to grow (${growing.length})`}>
           {growing.map((a) => (
