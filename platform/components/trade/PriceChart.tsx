@@ -2,7 +2,8 @@
 
 import type { Chart, KLineData } from "klinecharts";
 import { useEffect, useRef, useState } from "react";
-import { PERIODS, rpc, type Bar } from "@/lib/trading";
+import { loadDesk, PERIODS, saveDesk } from "@/lib/desk";
+import { rpc, type Bar } from "@/lib/trading";
 
 export type Line = { price: number; label: string; color: string };
 type Lib = typeof import("klinecharts");
@@ -20,6 +21,21 @@ const DRAWINGS = [
 const toBar = ([timestamp, open, high, low, close]: Bar): KLineData => ({ timestamp, open, high, low, close });
 const toPeriod = (m: number) => (m < 60 ? { type: "minute" as const, span: m } : m < 1440 ? { type: "hour" as const, span: m / 60 } : { type: "day" as const, span: 1 });
 const minutesOf = (p: { type: string; span: number }) => p.span * (p.type === "minute" ? 1 : p.type === "hour" ? 60 : 1440);
+
+const addIndicator = (chart: Chart, name: string) => chart.createIndicator({ name, ...(INDICATORS.find((i) => i.name === name)?.main && { paneId: "candle_pane" }) }, true);
+
+/** Remembers the finished drawings of this market. */
+function keep(chart: Chart, symbol: string) {
+  if (chart.getSymbol()?.ticker !== symbol) return; // the trader already went to another market
+  const list = chart.getOverlays({ groupId: "drawings" }).filter((o) => o.currentStep === -1).map((o) => ({ name: o.name, points: o.points.map((p) => ({ timestamp: p.timestamp, value: p.value })) }));
+  saveDesk({ drawings: { ...loadDesk().drawings, [symbol]: list } });
+}
+
+/** Without points, the trader places it by hand. A right click removes one. */
+function draw(chart: Chart, symbol: string, name: string, points?: { timestamp?: number; value?: number }[]) {
+  const save = () => { setTimeout(() => keep(chart, symbol)); }; // after the chart has finished the change
+  chart.createOverlay({ name, groupId: "drawings", ...(points && { points }), onDrawEnd: save, onPressedMoveEnd: save, onRightClick: save });
+}
 
 let registered = false;
 /** A full-width level with a name on the chart and its price on the axis. */
@@ -44,7 +60,8 @@ export function PriceChart({ symbol, digits, minutes, pickMinutes, bars, lines }
   const box = useRef<HTMLDivElement>(null);
   const [chart, setChart] = useState<Chart | null>(null);
   const push = useRef<((bar: KLineData) => void) | null>(null);
-  const [indicators, setIndicators] = useState<string[]>([]);
+  const [indicators, setIndicators] = useState<string[]>(() => loadDesk().indicators.filter((n) => INDICATORS.some((i) => i.name === n)));
+  const firstIndicators = useRef(indicators);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -87,6 +104,7 @@ export function PriceChart({ symbol, digits, minutes, pickMinutes, bars, lines }
         subscribeBar: ({ callback }) => { push.current = callback; },
         unsubscribeBar: () => { push.current = null; },
       });
+      for (const name of firstIndicators.current) addIndicator(made, name);
       resize.observe(element);
       setChart(made);
     }, () => setFailed(true));
@@ -100,6 +118,12 @@ export function PriceChart({ symbol, digits, minutes, pickMinutes, bars, lines }
 
   useEffect(() => { chart?.setSymbol({ ticker: symbol, pricePrecision: digits, volumePrecision: 0 }); }, [chart, symbol, digits]);
   useEffect(() => { chart?.setPeriod(toPeriod(minutes)); }, [chart, minutes]);
+  // Each market has its own drawings.
+  useEffect(() => {
+    if (!chart) return;
+    chart.removeOverlay({ groupId: "drawings" });
+    for (const { name, points } of loadDesk().drawings[symbol] ?? []) if (DRAWINGS.some((d) => d.name === name)) draw(chart, symbol, name, points);
+  }, [chart, symbol]);
 
   useEffect(() => {
     const last = chart?.getDataList().at(-1)?.timestamp;
@@ -116,11 +140,13 @@ export function PriceChart({ symbol, digits, minutes, pickMinutes, bars, lines }
     for (const line of JSON.parse(key) as Line[]) chart.createOverlay({ name: "level", groupId: "levels", lock: true, points: [{ value: line.price }], extendData: line });
   }, [chart, key]);
 
-  const toggle = (name: string, main: boolean) => {
+  const toggle = (name: string) => {
     if (!chart) return;
     if (indicators.includes(name)) chart.removeIndicator({ name });
-    else chart.createIndicator({ name, ...(main && { paneId: "candle_pane" }) }, true);
-    setIndicators((list) => (list.includes(name) ? list.filter((n) => n !== name) : [...list, name]));
+    else addIndicator(chart, name);
+    const next = indicators.includes(name) ? indicators.filter((n) => n !== name) : [...indicators, name];
+    setIndicators(next);
+    saveDesk({ indicators: next });
   };
 
   return (
@@ -132,13 +158,14 @@ export function PriceChart({ symbol, digits, minutes, pickMinutes, bars, lines }
         <Menu label={indicators.length ? `Indicators (${indicators.length})` : "Indicators"}>
           {INDICATORS.map((i) => (
             <label key={i.name} className="flex cursor-pointer items-center gap-2 px-3 py-2 hover:bg-hover">
-              <input type="checkbox" className="check" checked={indicators.includes(i.name)} onChange={() => toggle(i.name, i.main)} />{i.label}
+              <input type="checkbox" className="check" checked={indicators.includes(i.name)} onChange={() => toggle(i.name)} />{i.label}
             </label>
           ))}
         </Menu>
         <Menu label="Draw">
-          {DRAWINGS.map((d) => <button key={d.name} type="button" className="block w-full cursor-pointer px-3 py-2 text-left hover:bg-hover" onClick={(e) => { chart?.createOverlay({ name: d.name, groupId: "drawings" }); close(e.currentTarget); }}>{d.label}</button>)}
-          <button type="button" className="block w-full cursor-pointer border-t border-line px-3 py-2 text-left text-danger hover:bg-hover" onClick={(e) => { chart?.removeOverlay({ groupId: "drawings" }); close(e.currentTarget); }}>Remove all drawings</button>
+          {DRAWINGS.map((d) => <button key={d.name} type="button" className="block w-full cursor-pointer px-3 py-2 text-left hover:bg-hover" onClick={(e) => { if (chart) draw(chart, symbol, d.name); close(e.currentTarget); }}>{d.label}</button>)}
+          <button type="button" className="block w-full cursor-pointer border-t border-line px-3 py-2 text-left hover:bg-hover" onClick={(e) => { const last = chart?.getOverlays({ groupId: "drawings" }).at(-1); if (chart && last) { chart.removeOverlay({ id: last.id }); keep(chart, symbol); } close(e.currentTarget); }}>Remove last drawing</button>
+          <button type="button" className="block w-full cursor-pointer px-3 py-2 text-left text-danger hover:bg-hover" onClick={(e) => { if (chart) { chart.removeOverlay({ groupId: "drawings" }); keep(chart, symbol); } close(e.currentTarget); }}>Remove all drawings</button>
         </Menu>
       </div>
       <div ref={box} className="min-h-0 flex-1" role="img" aria-label={`${symbol} price chart`} />

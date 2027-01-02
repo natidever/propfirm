@@ -19,11 +19,6 @@ export type TradingState = {
   bars: Bar[];
 };
 
-export const PERIODS = [
-  { minutes: 1, label: "1m" }, { minutes: 5, label: "5m" }, { minutes: 15, label: "15m" },
-  { minutes: 60, label: "1h" }, { minutes: 240, label: "4h" }, { minutes: 1440, label: "1D" },
-];
-
 export const KINDS: Record<Kind, string> = { forex: "Forex", metal: "Metals", oil: "Oil", index: "Indices" };
 // Everything that is not a currency pair. The same names as symbols.name in the database.
 const NAMES: Record<string, string> = { XAUUSD: "Gold", XAGUSD: "Silver", USOIL: "US oil", UKOIL: "UK oil", US30: "US 30", US500: "US 500", NAS100: "Nasdaq 100", UK100: "UK 100", JP225: "Japan 225" };

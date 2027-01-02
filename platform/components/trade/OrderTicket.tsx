@@ -55,7 +55,8 @@ export function OrderTicket({ quote, free, disabled, act }: { quote: Quote; free
         {risk !== null && <div><dt>At stop loss</dt><dd className={risk < 0 ? "text-danger" : "text-ok"}>about {cash(risk)}</dd></div>}
         {reward !== null && <div><dt>At take profit</dt><dd className={reward < 0 ? "text-danger" : "text-ok"}>about {cash(reward)}</dd></div>}
       </dl>
-      <div className="grid grid-cols-2 gap-2">
+      {/* Always in sight, also on a short laptop screen. */}
+      <div className="grid grid-cols-2 gap-2 bg-ground py-1 lg:sticky lg:bottom-0">
         {([-1, 1] as const).map((s) => (
           <button key={s} type="button" disabled={disabled || !quote.live} onClick={() => send(s)}
             className={`cursor-pointer rounded-[10px] px-3 py-2.5 text-left text-white disabled:cursor-not-allowed disabled:opacity-40 ${s === 1 ? "bg-up hover:brightness-110" : "bg-down hover:brightness-110"}`}>
