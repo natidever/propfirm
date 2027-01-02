@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Account" };
 
 export default async function AccountPage({ params, searchParams }: PageProps<"/account/[id]">) {
-  const [me, { id }, { month }, db] = await Promise.all([requireMe(), params, searchParams, createClient()]);
+  const [me, { id }, query, db] = await Promise.all([requireMe(), params, searchParams, createClient()]);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [[a], events, trades, { settings }, news] = await Promise.all([
     rows<Account>(db.from("account_list").select("*").eq("id", id)),
@@ -59,7 +59,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
           {news.length ? <ul className="divide-y divide-line text-[0.92rem]">{news.map((n) => <li key={n.id} className="flex flex-wrap gap-x-6 py-2.5"><span className="w-[190px] text-faint">{when(n.at)}</span><b className="w-10 font-semibold">{n.currency}</b><span>{n.title}</span></li>)}</ul> : <p className="text-[0.92rem]">No big news is listed for the rest of this week.</p>}
         </Section>
       )}
-      {started && <Results trades={trades} month={month} path={`/account/${a.id}`} />}
+      {started && <Results trades={trades} query={query} path={`/account/${a.id}`} />}
       {me.is_staff && active && (
         <Section title="End this account">
           <ActionForm fn="staff_refuse" args={{ p_account: a.id }} label="End account" tone="danger">

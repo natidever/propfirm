@@ -1,7 +1,7 @@
 // The figures on the account and stats pages.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { floors, results } from "../lib/results.ts";
+import { analysis, floors, pick, results } from "../lib/results.ts";
 import { createWorld } from "./world.mjs";
 
 test("limits shown match the limits the database enforces", async () => {
@@ -24,4 +24,26 @@ test("win rate, averages and daily profit", () => {
   assert.deepEqual([r.trades, r.lots, r.profit, r.winRate, r.win, r.loss, r.pair], [4, 0.4, 120, 50, 75, -30, "EURUSD"]);
   assert.deepEqual(r.days.get("2027-01-04"), { profit: 150, trades: 2 });
   assert.equal(results([]).winRate, null);
+});
+
+test("drawdown, streaks and groups", () => {
+  const t = (profit, hour, minutes, more = {}) => ({ profit, symbol: "EURUSD", side: 1, lots: 1, account: "a", opened_at: `2027-01-04T${hour}:00:00+00:00`, closed_at: new Date(Date.parse(`2027-01-04T${hour}:00:00Z`) + minutes * 60000).toISOString(), ...more });
+  // Newest first, as the database sends them: 100, -40, -30, 90, -10.
+  const list = [t(100, "01", 5), t(-40, "02", 20), t(-30, "03", 90, { side: -1 }), t(90, "09", 300, { symbol: "GBPUSD" }), t(-10, "16", 20)].reverse(), r = analysis(list);
+  assert.deepEqual(r.curve.map((p) => p.total), [100, 60, 30, 120, 110]);
+  assert.deepEqual([r.drop, r.wins, r.losses, r.best, r.worst, r.each], [70, 1, 2, 100, -40, 22]);
+  assert.equal(r.factor, 190 / 80);
+  assert.deepEqual(r.pairs.map((g) => [g.name, g.trades, g.winRate, g.profit]), [["GBPUSD", 1, 100, 90], ["EURUSD", 4, 25, 20]]);
+  assert.deepEqual(r.sides.map((g) => [g.name, g.profit]), [["Buy", 140], ["Sell", -30]]);
+  assert.deepEqual(r.weekdays.map((g) => g.name), ["Monday"]);
+  assert.deepEqual(r.hours.map((g) => [g.name, g.trades]), [["00:00 to 04:00", 3], ["08:00 to 12:00", 1], ["16:00 to 20:00", 1]]);
+  assert.deepEqual(r.lengths.map((g) => [g.name, g.trades]), [["Under 15 minutes", 1], ["15 minutes to 1 hour", 2], ["1 to 4 hours", 1], ["4 to 24 hours", 1]]);
+  assert.equal(analysis([t(5, "01", 1)]).factor, null); // nothing lost yet
+  assert.equal(analysis([t(-5, "01", 1)]).drop, 5);
+});
+
+test("choosing a period and an account", () => {
+  const ago = (days) => new Date(Date.now() - days * 86400000).toISOString(), list = [{ account: "a", closed_at: ago(1) }, { account: "b", closed_at: ago(20) }, { account: "a", closed_at: ago(60) }];
+  const n = (q) => pick(list, q).trades.length;
+  assert.deepEqual([n({}), n({ days: "7" }), n({ days: "30" }), n({ account: "a" }), n({ account: "a", days: "30" }), n({ account: "x", days: "x" }), n({ days: ["7", "30"] })], [3, 1, 2, 2, 1, 3, 3]);
 });
