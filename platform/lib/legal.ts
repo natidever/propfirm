@@ -5,7 +5,8 @@ import { FIRM } from "@/components/ui";
 
 /** From the client, 1 January 2027. Check them against the trade licence before launch. */
 export const EMAIL = "tradesupport@oriix.net";
-const COMPANY = "Trade Oriix Ltd", ADDRESS = "registered in DMCC, Dubai, United Arab Emirates", LAW = "the United Arab Emirates";
+export const COMPANY = "Trade Oriix Ltd";
+const ADDRESS = "registered in DMCC, Dubai, United Arab Emirates", LAW = "the United Arab Emirates";
 /** Turn off once a lawyer has approved the text. */
 export const DRAFT = true;
 

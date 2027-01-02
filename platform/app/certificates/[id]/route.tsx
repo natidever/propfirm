@@ -1,32 +1,33 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { PDFDocument } from "pdf-lib";
+import { CertificateImage, HEIGHT, WIDTH, type Signer } from "@/components/CertificateImage";
+import { siteUrl, type Certificate } from "@/lib/certificates";
+import { rows } from "@/lib/data";
 import { FIRM } from "@/components/ui";
-import { getCertificates } from "@/lib/certificates";
-import { getMe } from "@/lib/data";
+import { createClient } from "@/lib/supabase/server";
 
-/** A certificate as a picture. Only its own trader can open it. */
-export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const [me, { id }] = await Promise.all([getMe(), params]);
-  const c = me && (await getCertificates(me.id)).find((x) => x.id === id);
+const [regular, bold] = await Promise.all([readFile(join(process.cwd(), "assets/Onest-400.ttf")), readFile(join(process.cwd(), "assets/Onest-600.ttf"))]);
+
+/** A certificate as a picture, or with ?pdf as an A4 page. The database opens it only for its own trader and staff. */
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params, db = await createClient(), pdf = new URL(request.url).searchParams.has("pdf");
+  if (!(await db.auth.getClaims()).data?.claims?.sub) return new Response("Sign in first.", { status: 401 });
+  const [c] = await rows<Certificate>(db.from("certificates").select("*").eq("id", id));
   if (!c) return new Response("Not found", { status: 404 });
-  const date = new Date(c.at).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 84, color: "#fff", backgroundColor: "#061533", backgroundImage: "radial-gradient(circle at 70% 115%, #1766ff 0%, #0a3fb4 30%, #08225c 58%, #061533 90%)" }}>
-        <div style={{ display: "flex", alignItems: "center", fontSize: 40, fontWeight: 700 }}>
-          <svg width="56" height="56" viewBox="0 0 32 32" style={{ marginRight: 18 }}><rect width="32" height="32" rx="9" fill="#0a5cff" /><path d="M7 21l6-7 5 4 7-9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          {FIRM}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 46 }}>{c.title}</div>
-          <div style={{ fontSize: 168, lineHeight: 1.1, letterSpacing: -7 }}>{c.amount}</div>
-          <div style={{ fontSize: 34, color: "#c3d9ff" }}>{c.detail}</div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ display: "flex", fontSize: 50, maxWidth: 680 }}>{me.full_name}</div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", fontSize: 28, color: "#c3d9ff" }}><div>{date}</div><div>Simulated trading</div></div>
-        </div>
-      </div>
-    ),
-    { width: 1200, height: 848, headers: { "cache-control": "private, max-age=3600" } },
-  );
+  const signer = await db.rpc("certificate_signer", { p_id: id });
+  if (signer.error) throw new Error(signer.error.message);
+  const k = pdf ? 2 : 1, name = `${FIRM} ${c.title} ${c.id}`.replace(/[^\w .-]/g, "");
+  const picture = new ImageResponse(<CertificateImage c={c} signer={signer.data as Signer} site={await siteUrl()} k={k} />, {
+    width: WIDTH * k, height: HEIGHT * k,
+    fonts: [{ name: "Onest", data: regular, weight: 400, style: "normal" }, { name: "Onest", data: bold, weight: 600, style: "normal" }],
+    headers: { "cache-control": "private, no-cache", "content-disposition": `inline; filename="${name}.png"` },
+  });
+  if (!pdf) return picture;
+  const doc = await PDFDocument.create(), image = await doc.embedPng(await picture.arrayBuffer());
+  doc.setTitle(`${c.title}, ${c.name}`); doc.setAuthor(FIRM); doc.setCreator(FIRM); doc.setProducer(FIRM);
+  const page = doc.addPage([841.89, 595.28]);
+  page.drawImage(image, { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() });
+  return new Response(Buffer.from(await doc.save()), { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="${name}.pdf"`, "cache-control": "private, no-store" } });
 }

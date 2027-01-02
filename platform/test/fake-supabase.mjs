@@ -39,7 +39,7 @@ export async function startFake(port) {
       let where = "true", order = "";
       for (const [k, v] of url.searchParams) {
         if (k === "order") order = " order by " + v.split(",").map((o) => `${name(o.split(".")[0])}${o.endsWith(".desc") ? " desc" : ""}`).join(", ");
-        else if (!["select", "limit", "offset"].includes(k)) where += v === "not.is.null" ? ` and ${name(k)} is not null` : v.startsWith("like.") ? ` and ${name(k)} like ${lit(v.slice(5))}` : v.startsWith("gt.") ? ` and ${name(k)} > ${lit(v.slice(3))}` : v.startsWith("in.") ? ` and ${name(k)} in (${v.slice(4, -1).split(",").map(lit).join(",")})` : ` and ${name(k)} = ${lit(v.replace(/^eq\./, ""))}`;
+        else if (!["select", "limit", "offset"].includes(k)) where += v === "is.null" ? ` and ${name(k)} is null` : v === "not.is.null" ? ` and ${name(k)} is not null` : v.startsWith("ilike.") ? ` and ${name(k)} ilike ${lit(v.slice(6))}` : v.startsWith("like.") ? ` and ${name(k)} like ${lit(v.slice(5))}` : v.startsWith("gt.") ? ` and ${name(k)} > ${lit(v.slice(3))}` : v.startsWith("in.") ? ` and ${name(k)} in (${v.slice(4, -1).split(",").map(lit).join(",")})` : ` and ${name(k)} = ${lit(v.replace(/^eq\./, ""))}`;
       }
       const account = url.searchParams.get("select")?.includes("accounts(") ? ", (select to_json(a) from public.accounts a where a.id = t.account) accounts" : url.searchParams.get("select")?.includes("traders(") ? ", (select to_json(r) from public.traders r where r.id = t.trader) traders" : "";
       const limit = Number(url.searchParams.get("limit")) || 1000;
@@ -69,6 +69,6 @@ export async function startFake(port) {
   await as(sam, "select buy('2-step', 100000, 'demo-payment-0001')");
   await as(staff, "select staff_start(id) from accounts");
   // Supabase Cron does this on the real site.
-  const clock = setInterval(() => db.exec("select tick()").catch((e) => console.error(e.message)), 1000);
+  const clock = setInterval(() => db.exec("select tick(); select issue_certificates()").catch((e) => console.error(e.message)), 1000);
   return { db, server, clock };
 }

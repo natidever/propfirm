@@ -12,6 +12,7 @@ export default async function StaffLayout({ children }: LayoutProps<"/staff">) {
           <NavLink href="/staff" exact>To do</NavLink>
           <NavLink href="/staff/traders">Traders</NavLink>
           <NavLink href="/staff/prices">Prices and rules</NavLink>
+          <NavLink href="/staff/certificates">Certificates</NavLink>
           <NavLink href="/staff/codes">Codes and news</NavLink>
         </nav>
       </div>

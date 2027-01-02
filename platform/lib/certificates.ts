@@ -1,22 +1,32 @@
 import "server-only";
-import { rows, type Event, type Payout } from "./data";
-import { usd } from "./format";
+import { headers } from "next/headers";
+import { rows } from "./data";
 import { createClient } from "./supabase/server";
 
-export type Certificate = { id: string; title: string; amount: string; detail: string; at: string };
+export type Certificate = {
+  id: string; kind: Kind; trader: string; account: string; name: string; title: string; body: string; account_type: string; amount: number;
+  facts: { phase?: number; phases?: number }; demo: boolean; at: string; issued_at: string; revoked_at: string | null; reason: string | null; replaced_by: string | null;
+};
+export type Kind = "phase" | "challenge" | "funded" | "instant" | "first_payout" | "payout" | "milestone" | "growth";
+export type KindRow = { kind: Kind; title: string; body: string; from_at: string | null };
+/** What anyone can learn from a certificate's number. Null: there is no such certificate. */
+export type Checked = { status: "revoked"; replaced: boolean } | { status: "valid"; name: string; title: string; body: string; account_type: string; demo: boolean; at: string; issued_at: string } | null;
 
-/** One for every passed step and every paid payout. Events are written only by the database. */
 export async function getCertificates(trader: string): Promise<Certificate[]> {
   const db = await createClient();
-  const [passed, paid] = await Promise.all([
-    rows<Event & { accounts: { size: number; rules: { name: string; targets: number[] } } }>(db.from("events").select("*, accounts(size, rules)").eq("trader", trader).like("what", "Passed step %")),
-    rows<Payout>(db.from("payout_list").select("*").eq("trader", trader).eq("status", "paid")),
-  ]);
-  return [
-    ...passed.map((e) => {
-      const step = Number(e.what.match(/^Passed step (\d+)/)?.[1]), { size, rules } = e.accounts;
-      return { id: `step-${e.id}`, title: step >= rules.targets.length ? "Challenge passed" : `Step ${step} passed`, amount: usd(size), detail: `Challenge: ${rules.name.toLowerCase()}`, at: e.at };
-    }),
-    ...paid.map((p) => ({ id: `payout-${p.id}`, title: "Payout received", amount: usd(p.amount), detail: `${usd(p.size)} funded account`, at: p.decided_at! })),
-  ].sort((a, b) => b.at.localeCompare(a.at));
+  return rows<Certificate>(db.from("certificates").select("*").eq("trader", trader).order("at", { ascending: false }));
 }
+
+export async function checkCertificate(id: string): Promise<Checked> {
+  const { data, error } = await (await createClient()).rpc("check_certificate", { p_id: id });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** This website's address, for links that leave it. */
+export async function siteUrl() {
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+}
+
+export const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
